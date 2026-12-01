@@ -40,7 +40,8 @@ function isOwner_(){ return String(Session.getActiveUser().getEmail() || Session
 function doGet(){
   if (!isOwner_()) return HtmlService.createHtmlOutput('Tài khoản này không có quyền.');
   return HtmlService.createHtmlOutput(Utilities.newBlob(Utilities.base64Decode(HTML_B64)).getDataAsString('UTF-8')).setTitle('Quản trị tổng · Lucina English Class')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
 function api(action, b){
