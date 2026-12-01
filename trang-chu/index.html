@@ -39,15 +39,33 @@ h3{font-size:21px;font-weight:800}
 .top.sc{border-color:var(--line);box-shadow:0 6px 20px rgba(26,18,48,.05)}
 .top .wrap{display:flex;align-items:center;gap:28px;height:76px}
 .logo img{height:44px;width:auto}
-.nav{display:flex;gap:4px;margin-left:auto}
-.nav a{text-decoration:none;font-weight:700;font-size:15px;color:var(--ink);padding:8px 10px;border-radius:10px;white-space:nowrap}.nav a:hover{background:var(--ps);color:var(--p)}
+.ubar{background:var(--pd);color:#EADCF7;font-size:13px;font-weight:600}
+.ubar .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;height:36px}
+.ubar .ur{display:flex;gap:18px}.ubar a{color:#EADCF7;text-decoration:none;white-space:nowrap}.ubar a:hover{color:#FFD08A}
+.nav{display:flex;align-items:center;gap:2px;margin-left:auto}
+.nav .ni{font-family:inherit;background:none;border:0;cursor:pointer;text-decoration:none;font-weight:700;font-size:15.5px;color:var(--ink);padding:10px 12px;border-radius:12px;white-space:nowrap;display:flex;align-items:center;gap:5px}
+.nav .ni:hover,.dd:hover>.ni,.dd.show>.ni{background:var(--ps);color:var(--p)}
+.nav .ni i{font-style:normal;font-size:11px;opacity:.7}.nav .ni em{font-style:normal;font-size:10.5px;font-weight:800;background:var(--o);color:#2A1300;padding:2px 7px;border-radius:999px;letter-spacing:.3px}
+.dd{position:relative}
+.dm{position:absolute;top:calc(100% + 10px);left:50%;transform:translate(-50%,8px);min-width:300px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 50px rgba(40,10,70,.14);padding:10px;opacity:0;visibility:hidden;transition:opacity .18s,transform .18s,visibility .18s}
+.dm::before{content:"";position:absolute;left:0;right:0;top:-12px;height:12px}
+.dd:hover>.dm,.dd:focus-within>.dm{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.dm a{display:block;text-decoration:none;padding:11px 14px;border-radius:12px;color:var(--ink)}.dm a:hover{background:var(--ps)}
+.dm a b{display:block;font-size:15px;color:var(--pd)}.dm a small{display:block;font-size:13px;color:var(--mut);margin-top:2px;font-weight:500}
+.dm.mega{display:grid;grid-template-columns:1fr 1fr;gap:6px;min-width:620px}
+.dm .mh{display:block;font-size:11.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--od);padding:8px 14px 4px}
 .top .hot{display:flex;align-items:center;gap:12px}
-.top .tel{font-weight:800;color:var(--p);text-decoration:none;font-size:15px;white-space:nowrap}
 .top .btn{min-height:44px;padding:0 20px;font-size:15px;white-space:nowrap}
 .mb{display:none;margin-left:auto;background:var(--ps);border:0;border-radius:12px;width:46px;height:46px;font-size:22px;color:var(--p);cursor:pointer}
-@media (max-width:1240px){.nav,.top .tel{display:none}.mb{display:block}.top .hot{margin-left:0}
- .nav.open{display:flex;position:absolute;top:76px;left:0;right:0;flex-direction:column;background:#fff;padding:12px 18px 20px;border-bottom:1px solid var(--line);box-shadow:0 20px 40px rgba(26,18,48,.08)}
- .nav.open a{padding:12px}}
+@media (max-width:1240px){.nav{display:none}.mb{display:block}.top .hot{margin-left:0}
+ .nav.open{display:flex;position:absolute;top:76px;left:0;right:0;flex-direction:column;align-items:stretch;background:#fff;padding:12px 18px 20px;border-bottom:1px solid var(--line);box-shadow:0 20px 40px rgba(26,18,48,.08);max-height:calc(100vh - 90px);overflow:auto}
+ .nav.open .ni{padding:13px 12px;width:100%;justify-content:space-between;font-size:16px}
+ .dm,.dm.mega{position:static;transform:none;opacity:1;visibility:visible;display:none;min-width:0;box-shadow:none;border:0;background:var(--ps);margin:2px 0 8px;padding:6px}
+ .dd:hover>.dm,.dd:focus-within>.dm{transform:none}
+ .nav.open .dd{display:block;width:100%}.nav.open .dm{width:auto;box-sizing:border-box}
+ .dd.show>.dm{display:block}.dd.show>.dm.mega{display:grid;grid-template-columns:1fr}}
+@media (max-width:820px){.ubar .ur a:nth-child(n+2){display:none}}
+@media (max-width:560px){.ubar .wrap>span:first-child{display:none}.ubar .wrap{justify-content:center}}
 @media (max-width:560px){.top .hot .btn{display:none}}
 /* hero */
 .hero{position:relative;overflow:hidden;padding:64px 0 80px;background:radial-gradient(800px 380px at 90% 0%,#EFE2FB 0%,transparent 60%),radial-gradient(600px 300px at 0% 100%,#FFF1DF 0%,transparent 60%)}
@@ -232,12 +250,32 @@ footer ul{list-style:none;padding:0;margin:0;display:grid;gap:9px;font-size:15px
 </head>
 <body>
 
+<div class="ubar"><div class="wrap"><span>📍 2 cơ sở tại Hà Nội · Học online toàn quốc</span><span class="ur"><a href="https://zalo.me/0877986766">☎ Hotline/Zalo 0877 986 766</a><a href="mailto:lucinaenglishclass@gmail.com">✉ lucinaenglishclass@gmail.com</a><a href="https://www.facebook.com/lucinaenglishclass" target="_blank" rel="noopener">Facebook</a><a href="https://www.youtube.com/@lucinaenglishclass" target="_blank" rel="noopener">YouTube</a><a href="https://www.tiktok.com/@tienganhchonguoibanron" target="_blank" rel="noopener">TikTok</a></span></div></div>
 <header class="top" id="top"><div class="wrap">
 <a class="logo" href="#" aria-label="Lucina English Class"><img src="../bio/assets/lec-logo.png" alt="Lucina English Class"></a>
-<nav class="nav" id="nav">
-<a href="#ve-lec">Về LEC</a><a href="#khoa-hoc">Khóa học</a><a href="#lo-trinh">Lộ trình</a><a href="#phuong-phap">Phương pháp</a><a href="#hoc-vien">Học viên</a><a href="#giang-vien">Cô Lucy</a><a href="#hoi-dap">Hỏi đáp</a><a href="#tai-lieu">Tài liệu</a>
+<nav class="nav" id="nav" aria-label="Menu chính">
+<a class="ni" href="#">Trang chủ</a>
+<div class="dd"><button class="ni dt" type="button" aria-expanded="false">Giới thiệu <i>▾</i></button><div class="dm">
+<a href="#ve-lec"><b>Về Lucina English Class</b><small>Trung tâm tiếng Anh cho người đi làm</small></a>
+<a href="#phuong-phap"><b>Phương pháp ALAS</b><small>Nghe hiểu → Bắt chước → Tái tạo → Cá nhân hóa</small></a>
+<a href="#giang-vien"><b>Cô Lucy</b><small>Founder & Academic Head</small></a>
+<a href="#hoc-vien"><b>Học viên nói gì</b><small>Video & cảm nhận thật</small></a>
+</div></div>
+<div class="dd"><button class="ni dt" type="button" aria-expanded="false">Chọn khóa học <i>▾</i></button><div class="dm mega">
+<div><span class="mh">Học cùng Cô Lucy · Online</span>
+<a href="https://dangkyhoc.lucinaenglishclass.com/phat-am-21/"><b>21 Ngày Chinh Phục Phát Âm</b><small>21 bài · Quyền truy cập trọn đời</small></a>
+<a href="https://e4b.lucinaenglishclass.com/"><b>E4B · Giao tiếp full kỹ năng</b><small>Đời sống & Công việc · 140 bài + 95 bài tặng + 15 test</small></a></div>
+<div><span class="mh">Học cùng Giáo viên LEC</span>
+<a href="#khoa-hoc" data-flt="gv"><b>Giao tiếp full kỹ năng</b><small>Đời sống & Công việc · Zoom / tại cơ sở</small></a>
+<a href="#lo-trinh"><b>Lộ trình A0 → B2</b><small>Biết mình bắt đầu từ đâu</small></a>
+<a href="https://e4b.lucinaenglishclass.com/cach-hoc/"><b>Xem cách học E4B</b><small>Hành trình học thực tế</small></a></div>
+</div></div>
+<a class="ni" href="https://dangkyhoc.lucinaenglishclass.com/bai-test/">Kiểm tra trình độ</a>
+<a class="ni" href="../tai-lieu/">Nhận tài liệu <em>Free</em></a>
+<a class="ni" href="#hoi-dap">Hỏi đáp</a>
+<a class="ni" href="#tu-van">Liên hệ</a>
 </nav>
-<div class="hot"><a class="tel" href="https://zalo.me/0877986766">☎ 0877 986 766</a><a class="btn btn-p" href="#tu-van">Nhận tư vấn</a></div>
+<div class="hot"><a class="btn btn-p" href="#tu-van">Nhận tư vấn</a></div>
 <button class="mb" id="mb" aria-label="Mở menu" aria-expanded="false">☰</button>
 </div></header>
 
@@ -440,7 +478,8 @@ var A='../assets/';
 var top=document.getElementById('top');addEventListener('scroll',function(){top.classList.toggle('sc',scrollY>8)},{passive:true});
 var mb=document.getElementById('mb'),nav=document.getElementById('nav');
 mb.onclick=function(){var o=nav.classList.toggle('open');mb.setAttribute('aria-expanded',o)};
-nav.querySelectorAll('a').forEach(function(a){a.onclick=function(){nav.classList.remove('open')}});
+nav.querySelectorAll('.dt').forEach(function(t){t.onclick=function(){var d=t.parentNode,o=!d.classList.contains('show');nav.querySelectorAll('.dd').forEach(function(x){x.classList.remove('show');x.firstElementChild.setAttribute('aria-expanded','false')});d.classList.toggle('show',o);t.setAttribute('aria-expanded',o)}});
+nav.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');mb.setAttribute('aria-expanded','false');nav.querySelectorAll('.dd').forEach(function(x){x.classList.remove('show')});if(document.activeElement)document.activeElement.blur()})});
 // course filter
 var f1=document.getElementById('flt1'),f2=document.getElementById('flt2');
 function show(g,sub){document.querySelectorAll('[data-g]').forEach(function(x){x.hidden=!(g==='all'||x.dataset.g===g)});
@@ -448,6 +487,7 @@ function show(g,sub){document.querySelectorAll('[data-g]').forEach(function(x){x
  f2.hidden=g!=='lucy';f2.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.f===sub)})}
 f1.querySelectorAll('button').forEach(function(b){b.onclick=function(){f1.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});show(b.dataset.f,'')}});
 f2.querySelectorAll('button').forEach(function(b){b.onclick=function(){show('lucy',b.classList.contains('on')?'':b.dataset.f)}});
+document.querySelectorAll('[data-flt]').forEach(function(a){a.addEventListener('click',function(){var b=f1.querySelector('[data-f="'+a.dataset.flt+'"]');if(b)b.click()})});
 // videos
 var V=[['2994a7934f7e6e8064733630f3895cb7','0ceec9ac1593f673c94b58ce704e13c6'],['565a72ec233d18e697d703893e9dcdfa','a1c7dd22f63cb3e21f5099fa01846664'],['fa98828097bc280dedd5d8d93498e1ab','20fcdca8907e48086dfae36100a89358'],['f957651f82f50a91ce55ab615ef00d24','df8c74f86b926ef83c963455ae8ba743'],['9ce419f176652f5b2b0827cb511859b1','bfeee97d755df245ac6280665ddc56dd'],['0c0f4751a7c36bfa212519ff4a891df0','c368c27984e898f46d4c28cfd05dcf7b'],['240761324f10c57f3606d27eb0dad1d5','7c103a7bd25ca1dc0f4fd103467ac0b2'],['fd69a1aafd790a0b6f56971817d5ef4f','8eb7069f90e44ffe4262d478a8df8cc5']];
 document.getElementById('vids').innerHTML=V.map(function(v){return '<figure><video src="'+A+v[0]+'.mp4" poster="'+A+v[1]+'.jpg" controls playsinline preload="none"></video><figcaption>Hành trình học cùng LEC</figcaption></figure>'}).join('');
