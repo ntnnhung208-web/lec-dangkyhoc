@@ -1,5 +1,6 @@
 /* LEC · Kho tài liệu tặng + khung nhập thông tin (dùng chung cho trang chủ và trang /tai-lieu/)
-   Thêm / sửa tài liệu trong mảng LEC_DOCS bên dưới. */
+   Thêm / sửa tài liệu trong mảng LEC_DOCS bên dưới.
+   post: link bài viết Facebook để khách bình luận nhận tài liệu (bỏ trống = fanpage Lucina English Class). */
 var LEC_DOCS=[
  {cat:'Phát âm',icon:'🔤',title:'Bộ luyện 44 âm IPA có video khẩu hình',desc:'Nguyên âm, phụ âm theo cặp, nghe và chọn từ đúng. Có video khẩu hình từng âm.',type:'Web luyện tập',url:'https://e4b.lucinaenglishclass.com/thuc-hanh/chang-0/'},
  {cat:'Mất gốc',icon:'🌱',title:'Pre-A1: 49 bài xây lại nền tảng',desc:'Bảng chữ cái, số đếm, đại từ, mẫu câu cơ bản. Mỗi bài có audio và bài luyện.',type:'Web luyện tập',url:'https://e4b.lucinaenglishclass.com/thuc-hanh/a0/'},
@@ -7,6 +8,7 @@ var LEC_DOCS=[
  {cat:'Lộ trình',icon:'🗺️',title:'Hành trình học E4B trong 80 giây',desc:'Xem cách học trên E4B: lớp học, bài học, Cô Lucy dạy từng câu, web thực hành.',type:'Video + trang',url:'https://e4b.lucinaenglishclass.com/cach-hoc/'}
 ];
 (function(){
+var FANPAGE='https://www.facebook.com/lucinaenglishclass';
 var API='https://script.google.com/macros/s/AKfycbyxXfof9UydVQtVo5PqzDZmkCqo0l1NtgxZ1pJbP7dhLtLbmv2dUHMa3fWDbkyAVU1O5w/exec';
 var css='.tl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}@media (max-width:960px){.tl-grid{grid-template-columns:1fr 1fr}}@media (max-width:600px){.tl-grid{grid-template-columns:1fr}}'+
 '.tlc{display:flex;flex-direction:column;background:#fff;border:1px solid #E9E0F3;border-radius:22px;overflow:hidden;cursor:pointer;transition:transform .2s,box-shadow .2s;text-align:left;font:inherit;color:inherit;padding:0}'+
@@ -31,11 +33,14 @@ var css='.tl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}@med
 '.tl-gb input:focus,.tl-gb select:focus{outline:none;border-color:#5D0390;background:#fff;box-shadow:0 0 0 4px rgba(93,3,144,.1)}'+
 '.tl-gb button[type=submit]{margin-top:18px;width:100%;min-height:54px;border:0;border-radius:999px;background:#F7941D;color:#2A1300;font:inherit;font-weight:900;font-size:17px;cursor:pointer;box-shadow:0 12px 24px rgba(247,148,29,.35)}'+
 '.tl-er{display:none;margin-top:12px;background:#FDECEC;color:#B42318;border-radius:12px;padding:10px 12px;font-weight:700;font-size:14.5px}'+
+'.tl-step{display:flex;gap:12px;align-items:flex-start;background:#FFF4E6;border:1.5px dashed #F7941D;border-radius:16px;padding:12px 14px;margin:12px 0 4px}.tl-step b.n{flex:none;width:28px;height:28px;border-radius:50%;background:#E2580B;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px}.tl-step div{font-size:14.5px;line-height:1.5;color:#3A2E52}.tl-step a{display:inline-block;margin-top:8px;background:#1877F2;color:#fff;font-weight:800;text-decoration:none;border-radius:999px;padding:8px 14px;font-size:14px}.tl-hint{font-size:12.5px;color:#5A5270;margin-top:6px;line-height:1.45;text-transform:none;letter-spacing:0;font-weight:500}'+
 '.tl-pv{display:flex;gap:8px;margin-top:14px;color:#5A5270;font-size:13px;line-height:1.5}';
 var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 var ov=document.createElement('div');ov.className='tl-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
 ov.innerHTML='<form class="tl-gate" novalidate><div class="tl-gh"><span class="lk"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><div><b>Nhập thông tin để xem tài liệu</b><small class="tl-d"></small></div><button type="button" class="x" aria-label="Đóng">×</button></div>'+
-'<div class="tl-gb"><p>Tài liệu được Lucina English Class chia sẻ miễn phí. Bạn để lại thông tin để LEC gửi thêm tài liệu mới và tư vấn lộ trình học phù hợp nhé.</p>'+
+'<div class="tl-gb"><div class="tl-step"><b class="n">1</b><div><b>Bình luận "Nhận tài liệu"</b> dưới bài viết của Cô Lucy trên Facebook.<br><a class="tl-post" href="#" target="_blank" rel="noopener">Mở bài viết để bình luận ↗</a></div></div>'+
+'<div class="tl-step" style="background:#F6F0FC;border-color:#C9A6E6"><b class="n" style="background:#5D0390">2</b><div><b>Dán link bình luận của bạn</b> và điền thông tin bên dưới để mở tài liệu.</div></div>'+
+'<label>Link bình luận của bạn<input name="fb" type="url" inputmode="url" placeholder="https://www.facebook.com/..." required><div class="tl-hint">Cách lấy link: bấm vào thời gian bên dưới bình luận của bạn (vd: "2 phút") rồi sao chép địa chỉ, hoặc nhấn giữ bình luận → Sao chép liên kết.</div></label>'+
 '<label>Họ và tên<input name="name" autocomplete="name" required></label>'+
 '<label>Email<input name="email" type="email" autocomplete="email" inputmode="email" required></label>'+
 '<label>Số điện thoại (Zalo)<input name="phone" type="tel" autocomplete="tel" inputmode="tel" required></label>'+
@@ -53,14 +58,18 @@ var post=function(b){return fetch(API,{method:'POST',headers:{'Content-Type':'te
 var go=function(d,w){if(w){w.location=d.url}else{location.href=d.url}};
 var close=function(){ov.classList.remove('on')};
 ov.querySelector('.x').onclick=close;ov.addEventListener('click',function(e){if(e.target===ov)close()});addEventListener('keydown',function(e){if(e.key==='Escape')close()});
-window.lecOpenDoc=function(d){cur=d;if(ls('lec_tl_ok')){var w=window.open(d.url,'_blank','noopener');if(!w)location.href=d.url;return}
- ov.querySelector('.tl-d').textContent=d.title;er.style.display='none';ov.classList.add('on');setTimeout(function(){gf.name.focus()},50)};
+var key=function(d){return 'lec_tl_'+d.title.replace(/\W+/g,'').slice(0,40)};
+window.lecOpenDoc=function(d){cur=d;if(ls(key(d))){var w=window.open(d.url,'_blank','noopener');if(!w)location.href=d.url;return}
+ ov.querySelector('.tl-d').textContent=d.title;ov.querySelector('.tl-post').href=d.post||FANPAGE;gf.fb.value='';
+ try{var me=JSON.parse(ls('lec_tl_me')||'{}');['name','email','phone','goal'].forEach(function(k){if(me[k]&&!gf[k].value)gf[k].value=me[k]})}catch(e){}
+er.style.display='none';ov.classList.add('on');setTimeout(function(){gf.name.focus()},50)};
 gf.addEventListener('submit',function(e){e.preventDefault();var d=Object.fromEntries(new FormData(gf));
- var bad=!d.name.trim()?'Bạn nhập họ tên nhé.':!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email.trim())?'Email chưa đúng, bạn kiểm tra lại nhé.':!/^(\+?84|0)[0-9 .]{8,12}$/.test(d.phone.trim())?'Số điện thoại chưa đúng, bạn kiểm tra lại nhé.':!d.goal?'Bạn chọn mục tiêu học để LEC gửi đúng tài liệu nhé.':'';
- if(bad){er.textContent=bad;er.style.display='block';return}
+ var fu=(d.fb||'').trim();var fbok=/^https?:\/\/([a-z0-9-]+\.)*(facebook\.com|fb\.com)\//i.test(fu)&&(/[?&](comment_id|reply_comment_id)=\d+/.test(fu)||/\/share\/c\/[A-Za-z0-9]+/.test(fu)||/\/comments?\/\d+/.test(fu));
+ var bad=!fbok?'Link chưa đúng: đây phải là link BÌNH LUẬN của bạn (có chữ comment_id hoặc /share/c/), không phải link bài viết. Bạn bấm vào thời gian dưới bình luận hoặc nhấn giữ bình luận → Sao chép liên kết nhé.':!d.name.trim()?'Bạn nhập họ tên nhé.':!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email.trim())?'Email chưa đúng, bạn kiểm tra lại nhé.':!/^(\+?84|0)[0-9 .]{8,12}$/.test(d.phone.trim())?'Số điện thoại chưa đúng, bạn kiểm tra lại nhé.':!d.goal?'Bạn chọn mục tiêu học để LEC gửi đúng tài liệu nhé.':'';
+ if(bad){er.textContent=bad;er.style.display='block';er.scrollIntoView({block:'nearest',behavior:'smooth'});return}
  var w=window.open('about:blank','_blank');var b=gf.querySelector('button[type=submit]');b.disabled=true;b.textContent='Đang mở tài liệu…';
- post({action:'leads',id:uid(),vid:vid,mode:'tai-lieu',name:d.name.trim(),phone:d.phone.trim(),email:d.email.trim(),course:'[Trang chính] Tài liệu: '+cur.title+' · Mục tiêu: '+d.goal,visit:visit}).catch(function(){})
- .finally(function(){ls('lec_tl_ok','1');close();b.disabled=false;b.textContent='📖 Xem tài liệu ngay';go(cur,w)})});
+ post({action:'leads',id:uid(),vid:vid,mode:'tai-lieu',name:d.name.trim(),phone:d.phone.trim(),email:d.email.trim(),course:'[Trang chính] Tài liệu: '+cur.title+' · Mục tiêu: '+d.goal+' · Link bình luận: '+d.fb.trim().slice(0,400),visit:visit}).catch(function(){})
+ .finally(function(){ls(key(cur),'1');ls('lec_tl_me',JSON.stringify({name:d.name,email:d.email,phone:d.phone,goal:d.goal}));close();b.disabled=false;b.textContent='📖 Xem tài liệu ngay';go(cur,w)})});
 window.lecRenderDocs=function(el,limit){var list=LEC_DOCS.slice(0,limit||LEC_DOCS.length);
  el.innerHTML=list.map(function(d,i){return '<button class="tlc" data-i="'+i+'" data-c="'+d.cat+'"><div class="cv"><i>'+d.cat+'</i><em>'+d.icon+'</em><b>'+d.title+'</b></div><div class="bd"><p>'+d.desc+'</p><div class="ft"><span>'+d.type+'</span><b>Xem miễn phí →</b></div></div></button>'}).join('');
  el.addEventListener('click',function(e){var c=e.target.closest('.tlc');if(c)window.lecOpenDoc(LEC_DOCS[+c.dataset.i])})};
