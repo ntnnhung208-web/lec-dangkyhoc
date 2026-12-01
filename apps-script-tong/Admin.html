@@ -78,7 +78,8 @@ var CH=[['all','Tổng quan'],['web','Web chính'],['e4b','E4B'],['lec','LEC Gia
 var COL={web:'#3B82F6',e4b:'#5D0390',lec:'#F7941D',phatam:'#16A34A'};
 var LINK={web:'https://lucinaenglishclass.com/',e4b:'https://e4b.lucinaenglishclass.com/',lec:'https://dangkyhoc.lucinaenglishclass.com/',phatam:'https://dangkyhoc.lucinaenglishclass.com/phat-am-21/'};
 var D=null,tab='all',days=30,q='',fs='';
-function call(a,b){return new Promise(function(res,rej){if(window.google&&google.script){google.script.run.withSuccessHandler(res).withFailureHandler(rej).api(a,b)}else{res(window.MOCK?window.MOCK(a,b):{ok:false,error:'no backend'})}})}
+function call(a,b){return new Promise(function(res,rej){var t=setTimeout(function(){rej(new Error('timeout'))},20000);function ok(x){clearTimeout(t);res(x)}function no(e){clearTimeout(t);rej(e||new Error('fail'))}if(window.google&&google.script){try{google.script.run.withSuccessHandler(ok).withFailureHandler(no).api(a,b)}catch(e){no(e)}}else{ok(window.MOCK?window.MOCK(a,b):{ok:false,error:'no backend'})}})}
+function postSave(b){if(!window.EXEC)return false;var fr=document.getElementById('pf');if(!fr){fr=document.createElement('iframe');fr.name='pf';fr.id='pf';fr.style.display='none';document.body.appendChild(fr)}var f=document.createElement('form');f.method='POST';f.action=window.EXEC;f.target='pf';[['action','update'],['b',JSON.stringify(b)]].forEach(function(kv){var i=document.createElement('input');i.type='hidden';i.name=kv[0];i.value=kv[1];f.appendChild(i)});document.body.appendChild(f);f.submit();f.remove();return true}
 function day(s){return String(s||'').slice(0,10)}
 function today(){var d=new Date(Date.now()+7*3600e3);return d.toISOString().slice(0,10)}
 function since(n){var d=new Date(Date.now()+7*3600e3-(n-1)*864e5);return d.toISOString().slice(0,10)}
@@ -126,13 +127,14 @@ function render(){tabs();var a=document.getElementById('app');a.innerHTML=tab===
    tr.querySelector('.ss').onchange=function(){save(id,{status:this.value})};
    tr.querySelector('.nt').onchange=function(){save(id,{note:this.value})}})}}
 function save(id,fields){var r=D.channels[tab].regs.filter(function(x){return x.id===id})[0];Object.assign(r,fields);toast('Đang lưu…');
- call('update',{channel:tab,id:id,fields:fields}).then(function(j){toast(j&&j.ok?'Đã lưu':'Lỗi: '+(j&&j.error));tabs()}).catch(function(e){toast('Lỗi: '+e.message)})}
+ var b={channel:tab,id:id,fields:fields};call('update',b).then(function(j){toast(j&&j.ok?'Đã lưu':'Lỗi: '+(j&&j.error));tabs()}).catch(function(e){if(postSave(b)){toast('Đã lưu');tabs()}else toast('Lỗi: '+e.message)})}
 function csv(){var from=since(days),rows=D.channels[tab].regs.filter(function(r){return day(r.createdAt)>=from});
  var h=['createdAt','name','phone','email','product','amount','code','source','status','note'];
  var t='﻿'+h.join(',')+'\n'+rows.map(function(r){return h.map(function(k){return '"'+String(r[k]==null?'':r[k]).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='lec-'+tab+'-'+today()+'.csv';a.click()}
-function load(){document.getElementById('upd').textContent='Đang tải…';call('list').then(function(j){if(!j||!j.ok){document.getElementById('app').innerHTML='<div class="load">'+esc(j&&j.error||'Không tải được dữ liệu')+'</div>';return}
- D=j;document.getElementById('upd').textContent='Cập nhật '+String(j.now).replace('T',' ').slice(0,16);render()}).catch(function(e){document.getElementById('app').innerHTML='<div class="load">Lỗi: '+esc(e.message)+'</div>'})}
+function show(j){if(!j||!j.ok){document.getElementById('app').innerHTML='<div class="load">'+esc(j&&j.error||'Không tải được dữ liệu')+'</div>';return}D=j;document.getElementById('upd').textContent='Cập nhật '+String(j.now).replace('T',' ').slice(0,16);render()}
+function load(){if(window.BOOT){var b=window.BOOT;window.BOOT=null;show(b);return}document.getElementById('upd').textContent='Đang tải…';call('list').then(function(j){if(!j||!j.ok){document.getElementById('app').innerHTML='<div class="load">'+esc(j&&j.error||'Không tải được dữ liệu')+'</div>';return}
+ D=j;document.getElementById('upd').textContent='Cập nhật '+String(j.now).replace('T',' ').slice(0,16);render()}).catch(function(e){if(D){document.getElementById('upd').textContent='Bấm F5 để cập nhật';return}document.getElementById('app').innerHTML='<div class="load">Không tải được. Bấm F5 để tải lại trang.</div>'})}
 document.getElementById('rf').onclick=load;load();setInterval(load,5*60e3);
 </script>
 </body>

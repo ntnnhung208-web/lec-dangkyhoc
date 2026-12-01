@@ -39,9 +39,29 @@ function isOwner_(){ return String(Session.getActiveUser().getEmail() || Session
 
 function doGet(){
   if (!isOwner_()) return HtmlService.createHtmlOutput('Tài khoản này không có quyền.');
-  return HtmlService.createHtmlOutputFromFile('Admin').setTitle('Quản trị tổng · Lucina English Class')
+  return page_(HtmlService.createHtmlOutputFromFile('Admin').getContent());
+}
+
+// Nhúng sẵn dữ liệu vào trang để mở được cả khi Chrome đăng nhập nhiều tài khoản Google
+// (google.script.run hay lỗi khi tài khoản chủ không phải tài khoản mặc định).
+function page_(html){
+  let boot;
+  try { boot = list_(); } catch (err) { boot = {ok: false, error: String(err)}; }
+  const js = '<script>window.BOOT=' + JSON.stringify(boot).replace(/</g, '\\u003c') +
+    ';window.EXEC=' + JSON.stringify(ScriptApp.getService().getUrl()) + ';</script>';
+  return HtmlService.createHtmlOutput(html.replace('</head>', js + '</head>'))
+    .setTitle('Quản trị tổng · Lucina English Class')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+// Dự phòng khi google.script.run lỗi: trang gửi form POST (action, b) vào đây.
+function doPost(e){
+  const p = (e && e.parameter) || {};
+  let b = {};
+  try { b = JSON.parse(p.b || '{}'); } catch (err) {}
+  const r = api(p.action || '', b);
+  return HtmlService.createHtmlOutput(r && r.ok ? 'ok' : 'error');
 }
 
 function api(action, b){
