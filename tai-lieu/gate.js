@@ -1,11 +1,12 @@
 /* LEC · Kho tài liệu tặng + khung nhập thông tin (dùng chung cho trang chủ và trang /tai-lieu/)
    Thêm / sửa tài liệu trong mảng LEC_DOCS bên dưới.
-   post: link bài viết Facebook để khách bình luận nhận tài liệu (bỏ trống = fanpage Lucina English Class). */
+   post: link bài viết Facebook để khách bình luận nhận tài liệu (bỏ trống = fanpage Lucina English Class).
+   lock:true = tạm khóa (hiện mờ + ổ khóa, không bấm được). Xóa lock:true khi đã đẩy tài liệu vào. */
 var LEC_DOCS=[
- {cat:'Phát âm',icon:'🔤',title:'Bộ luyện 44 âm IPA có video khẩu hình',desc:'Nguyên âm, phụ âm theo cặp, nghe và chọn từ đúng. Có video khẩu hình từng âm.',type:'Web luyện tập',url:'https://e4b.lucinaenglishclass.com/thuc-hanh/chang-0/'},
- {cat:'Mất gốc',icon:'🌱',title:'Pre-A1: 49 bài xây lại nền tảng',desc:'Bảng chữ cái, số đếm, đại từ, mẫu câu cơ bản. Mỗi bài có audio và bài luyện.',type:'Web luyện tập',url:'https://e4b.lucinaenglishclass.com/thuc-hanh/a0/'},
- {cat:'Giao tiếp',icon:'👋',title:'Nice to Meet You: chào hỏi & giới thiệu tên',desc:'Bài thực hành E4B Chặng 1 · Lesson 1: từ, cụm từ, câu, luyện nghe, kiểm tra và trò chơi.',type:'Web luyện tập',url:'https://thuchanh.lucinaenglishclass.com/c1/bai-01/'},
- {cat:'Lộ trình',icon:'🗺️',title:'Hành trình học E4B trong 80 giây',desc:'Xem cách học trên E4B: lớp học, bài học, Cô Lucy dạy từng câu, web thực hành.',type:'Video + trang',url:'https://e4b.lucinaenglishclass.com/cach-hoc/'}
+ {cat:'Phát âm',icon:'🔤',title:'Bộ luyện 44 âm IPA có video khẩu hình',desc:'Nguyên âm, phụ âm theo cặp, nghe và chọn từ đúng. Có video khẩu hình từng âm.',type:'Web luyện tập',url:'https://e4b.lucinaenglishclass.com/thuc-hanh/chang-0/',lock:true},
+ {cat:'Mất gốc',icon:'🌱',title:'Pre-A1: 49 bài xây lại nền tảng',desc:'Bảng chữ cái, số đếm, đại từ, mẫu câu cơ bản. Mỗi bài có audio và bài luyện.',type:'Web luyện tập',url:'https://e4b.lucinaenglishclass.com/thuc-hanh/a0/',lock:true},
+ {cat:'Giao tiếp',icon:'👋',title:'Nice to Meet You: chào hỏi & giới thiệu tên',desc:'Bài thực hành E4B Chặng 1 · Lesson 1: từ, cụm từ, câu, luyện nghe, kiểm tra và trò chơi.',type:'Web luyện tập',url:'https://thuchanh.lucinaenglishclass.com/c1/bai-01/',lock:true},
+ {cat:'Lộ trình',icon:'🗺️',title:'Hành trình học E4B trong 80 giây',desc:'Xem cách học trên E4B: lớp học, bài học, Cô Lucy dạy từng câu, web thực hành.',type:'Video + trang',url:'https://e4b.lucinaenglishclass.com/cach-hoc/',lock:true}
 ];
 (function(){
 var FANPAGE='https://www.facebook.com/lucinaenglishclass';
@@ -21,6 +22,9 @@ var css='.tl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}@med
 '.tlc .bd{padding:18px 20px 20px;display:flex;flex-direction:column;flex:1}.tlc p{margin:0;color:#5A5270;font-size:15px}'+
 '.tlc .ft{margin-top:auto;padding-top:16px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14.5px}.tlc .ft span{color:#5A5270;font-weight:600;font-size:13.5px}.tlc .ft b{color:#E2580B}'+
 '.tlc[hidden]{display:none}'+
+'.tlc.lk{cursor:not-allowed;position:relative}.tlc.lk:hover{transform:none;box-shadow:none}.tlc.lk .cv,.tlc.lk .bd{filter:grayscale(1);opacity:.45}'+
+'.tlc .lkb{position:absolute;left:50%;top:31%;transform:translate(-50%,-50%);z-index:3;display:flex;align-items:center;gap:8px;background:#fff;color:#3B0260;border-radius:999px;padding:10px 18px;font-weight:900;font-size:15px;box-shadow:0 10px 24px rgba(20,10,40,.25)}'+
+'.tlc.lk .ft b{color:#5A5270}'+
 '.tl-ov{position:fixed;inset:0;z-index:80;background:rgba(20,10,40,.55);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:18px}.tl-ov.on{display:flex}'+
 '.tl-gate{width:100%;max-width:460px;max-height:96vh;overflow:auto;background:#fff;border-radius:24px;box-shadow:0 40px 80px rgba(0,0,0,.3);animation:tlpop .22s ease}@keyframes tlpop{from{transform:translateY(14px) scale(.98);opacity:0}}'+
 '.tl-gh{background:linear-gradient(135deg,#3B0260,#5D0390);color:#fff;padding:18px 20px;display:flex;gap:14px;align-items:center;position:relative}'+
@@ -71,7 +75,8 @@ gf.addEventListener('submit',function(e){e.preventDefault();var d=Object.fromEnt
  post({action:'leads',id:uid(),vid:vid,mode:'tai-lieu',name:d.name.trim(),phone:d.phone.trim(),email:d.email.trim(),course:'[Trang chính] Tài liệu: '+cur.title+' · Mục tiêu: '+d.goal+' · Link bình luận: '+d.fb.trim().slice(0,400),visit:visit}).catch(function(){})
  .finally(function(){ls(key(cur),'1');ls('lec_tl_me',JSON.stringify({name:d.name,email:d.email,phone:d.phone,goal:d.goal}));close();b.disabled=false;b.textContent='📖 Xem tài liệu ngay';go(cur,w)})});
 window.lecRenderDocs=function(el,limit){var list=LEC_DOCS.slice(0,limit||LEC_DOCS.length);
- el.innerHTML=list.map(function(d,i){return '<button class="tlc" data-i="'+i+'" data-c="'+d.cat+'"><div class="cv"><i>'+d.cat+'</i><em>'+d.icon+'</em><b>'+d.title+'</b></div><div class="bd"><p>'+d.desc+'</p><div class="ft"><span>'+d.type+'</span><b>Xem miễn phí →</b></div></div></button>'}).join('');
- el.addEventListener('click',function(e){var c=e.target.closest('.tlc');if(c)window.lecOpenDoc(LEC_DOCS[+c.dataset.i])})};
+ var LK='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+ el.innerHTML=list.map(function(d,i){return '<button class="tlc'+(d.lock?' lk':'')+'" data-i="'+i+'" data-c="'+d.cat+'"'+(d.lock?' aria-disabled="true"':'')+'>'+(d.lock?'<span class="lkb">'+LK+'Tạm khóa</span>':'')+'<div class="cv"><i>'+d.cat+'</i><em>'+d.icon+'</em><b>'+d.title+'</b></div><div class="bd"><p>'+d.desc+'</p><div class="ft"><span>'+d.type+'</span><b>'+(d.lock?'Sắp mở':'Xem miễn phí →')+'</b></div></div></button>'}).join('');
+ el.addEventListener('click',function(e){var c=e.target.closest('.tlc');if(c&&!c.classList.contains('lk'))window.lecOpenDoc(LEC_DOCS[+c.dataset.i])})};
 window.lecTrackVisit=function(medium,campaign){try{post(Object.assign({action:'visits',id:uid(),vid:vid},visit,{medium:medium,campaign:campaign||''})).catch(function(){})}catch(e){}};
 })();
