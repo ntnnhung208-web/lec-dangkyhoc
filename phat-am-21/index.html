@@ -253,7 +253,15 @@ a{color:#5D0390}a:hover{color:#3A0260}
 <span style="flex:none;width:52px;height:52px;border-radius:14px;background:#F7941D;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"></rect><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"></path><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"></path></svg></span>
 <div><div style="font-size:13px;font-weight:900;letter-spacing:.08em;color:#B34700">QUÀ TẶNG</div><div style="font-size:18px;font-weight:800;line-height:1.4;color:#1A1230">1 buổi Zoom chỉnh sửa – chữa bài cùng Cô Lucy</div></div>
 </div>
-<div id="thanh-toan" style="margin:30px auto 0;max-width:520px;background:#fff;border:2px solid #E6D6F6;border-radius:20px;padding:22px 20px;text-align:left">
+<form id="pa-form" style="margin:30px auto 0;max-width:520px;background:#fff;border:2px solid #E6D6F6;border-radius:20px;padding:22px 20px;text-align:left;display:grid;gap:12px">
+<div style="text-align:center;font-size:13px;font-weight:900;letter-spacing:.08em;color:#5D0390">BƯỚC 1 · ĐỂ LẠI THÔNG TIN</div>
+<input name="name" required autocomplete="name" placeholder="Họ và tên" style="font:inherit;font-size:16px;border:1.5px solid #E6D6F6;border-radius:12px;padding:13px 14px">
+<input name="phone" required type="tel" autocomplete="tel" placeholder="Số điện thoại (Zalo)" style="font:inherit;font-size:16px;border:1.5px solid #E6D6F6;border-radius:12px;padding:13px 14px">
+<button type="submit" class="x-btn x-bo" style="width:100%;min-height:54px;font-size:17px;border:0;cursor:pointer">Giữ chỗ giá 259K</button>
+<div id="pa-msg" role="status" style="display:none;border-radius:12px;padding:12px 14px;font-weight:700;font-size:15px"></div>
+</form>
+<div style="margin-top:22px;text-align:center;font-size:13px;font-weight:900;letter-spacing:.08em;color:#5D0390">BƯỚC 2 · CHUYỂN KHOẢN</div>
+<div id="thanh-toan" style="margin:10px auto 0;max-width:520px;background:#fff;border:2px solid #E6D6F6;border-radius:20px;padding:22px 20px;text-align:left">
 <div style="text-align:center;font-size:13px;font-weight:900;letter-spacing:.08em;color:#5D0390">THANH TOÁN QUA QR</div>
 <div style="text-align:center;font-size:15px;color:#4A4260;margin-top:4px">Mở app ngân hàng, quét mã là có sẵn số tiền và nội dung</div>
 <img src="assets/qr-thanh-toan.png" alt="Mã QR chuyển khoản 259.000đ khóa 21 Ngày Chinh Phục Phát Âm" width="240" height="240" style="display:block;margin:16px auto;width:240px;height:240px;border-radius:12px">
@@ -300,5 +308,21 @@ function auto(){clearInterval(t);t=setInterval(function(){show(i+1)},3500)}
 function go(n){show(n);auto()}
 document.getElementById('pa-prev').onclick=function(){go(i-1)};document.getElementById('pa-next').onclick=function(){go(i+1)};
 d.forEach(function(e,k){e.onclick=function(){go(k)}});show(0);auto()})();</script>
+<script>(function(){var API='https://script.google.com/macros/s/AKfycbyxXfof9UydVQtVo5PqzDZmkCqo0l1NtgxZ1pJbP7dhLtLbmv2dUHMa3fWDbkyAVU1O5w/exec';
+var q=new URLSearchParams(location.search),ref='';try{ref=new URL(document.referrer).hostname}catch(e){}if(/lucinaenglishclass\.com$/.test(ref))ref='';
+var uid=function(){return crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)};
+var vid;try{vid=localStorage.getItem('lec_vid')||uid();localStorage.setItem('lec_vid',vid)}catch(e){vid=uid()}
+var visit={source:(q.get('utm_source')||'').slice(0,100),medium:'site:phat-am-21',campaign:(q.get('utm_campaign')||'').slice(0,150),referrer:ref,click:q.has('fbclid')?'facebook':q.has('ttclid')?'tiktok':q.has('gclid')?'google':''};
+var post=function(b){return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b),redirect:'follow',keepalive:true})};
+try{post(Object.assign({action:'visits',id:uid(),vid:vid},visit)).catch(function(){})}catch(e){}
+var f=document.getElementById('pa-form'),m=document.getElementById('pa-msg');if(!f)return;
+var show=function(ok,t){m.style.display='block';m.style.background=ok?'#EAF7EF':'#FDECEC';m.style.color=ok?'#17733F':'#B42318';m.innerHTML=t};
+f.addEventListener('submit',function(e){e.preventDefault();var d=Object.fromEntries(new FormData(f));
+if(!d.name.trim()||!/^[0-9+ .]{9,15}$/.test(d.phone.trim())){show(false,'Bạn điền họ tên và số điện thoại hợp lệ nhé.');return}
+var b=f.querySelector('button');b.disabled=true;b.textContent='Đang gửi…';
+post({action:'leads',id:uid(),vid:vid,mode:'phat-am-21',name:d.name.trim(),phone:d.phone.trim(),course:'[Phát âm 21] Khóa 21 Ngày Chinh Phục Phát Âm · 259K',visit:visit})
+.then(function(r){return r.json()}).then(function(j){if(j&&j.ok===false)throw 0;show(true,'Đã giữ chỗ! Bạn chuyển khoản ở Bước 2 với nội dung <b>PA21 '+d.phone.replace(/\D/g,'')+'</b>, rồi gửi ảnh qua Zalo để Cô kích hoạt.');document.getElementById('thanh-toan').scrollIntoView({behavior:'smooth',block:'center'})})
+.catch(function(){show(false,'Chưa gửi được. Bạn vẫn có thể chuyển khoản ở Bước 2 và nhắn Zalo 0876 807 971.')})
+.finally(function(){b.disabled=false;b.textContent='Giữ chỗ giá 259K'})});})();</script>
 </body>
 </html>
