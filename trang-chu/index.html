@@ -113,7 +113,10 @@ h3{font-size:21px;font-weight:800}
 .cc .ft{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:auto;padding-top:22px;border-top:1px dashed var(--line);margin-top:22px}
 .cc .ft small{display:block;color:var(--mut);font-size:13px;font-weight:600}.cc .ft b{font-size:16px;color:var(--pd)}
 .cc .ft .btn{min-height:46px;padding:0 20px;font-size:15px}
-.cc[hidden]{display:none}
+.cc[hidden],.gh[hidden],.cg[hidden]{display:none}
+.flt{margin-top:8px}.flt.sub{margin-top:12px;padding:10px;background:var(--ps);border-radius:18px;display:flex}.flt.sub[hidden]{display:none}
+.flt.sub button{background:#fff}.flt.sub button.on{background:var(--o);border-color:var(--o);color:#2A1300}
+.gh{font-size:20px;font-weight:900;color:var(--pd);margin:34px 0 16px;display:flex;align-items:center;gap:10px}.gh::before{content:"";width:8px;height:24px;border-radius:4px;background:var(--o)}
 @media (max-width:860px){.cg{grid-template-columns:1fr}}
 /* roadmap */
 .rm{position:relative;display:grid;gap:18px;max-width:980px;margin:0 auto}
@@ -224,7 +227,7 @@ footer ul{list-style:none;padding:0;margin:0;display:grid;gap:9px;font-size:15px
 <header class="top" id="top"><div class="wrap">
 <a class="logo" href="#" aria-label="Lucina English Class"><img src="../bio/assets/lec-logo.png" alt="Lucina English Class"></a>
 <nav class="nav" id="nav">
-<a href="#ve-lec">Về LEC</a><a href="#khoa-hoc">Khóa học</a><a href="#lo-trinh">Lộ trình</a><a href="#phuong-phap">Phương pháp</a><a href="#hoc-vien">Học viên</a><a href="#giang-vien">Giảng viên</a><a href="#hoi-dap">Hỏi đáp</a><a href="../tai-lieu/">Tài liệu</a>
+<a href="#ve-lec">Về LEC</a><a href="#khoa-hoc">Khóa học</a><a href="#lo-trinh">Lộ trình</a><a href="#phuong-phap">Phương pháp</a><a href="#hoc-vien">Học viên</a><a href="#giang-vien">Cô Lucy</a><a href="#hoi-dap">Hỏi đáp</a><a href="../tai-lieu/">Tài liệu</a>
 </nav>
 <div class="hot"><a class="tel" href="https://zalo.me/0877986766">☎ 0877 986 766</a><a class="btn btn-p" href="#tu-van">Nhận tư vấn</a></div>
 <button class="mb" id="mb" aria-label="Mở menu" aria-expanded="false">☰</button>
@@ -283,32 +286,31 @@ footer ul{list-style:none;padding:0;margin:0;display:grid;gap:9px;font-size:15px
 </div></section>
 
 <section class="sec" id="khoa-hoc"><div class="wrap">
-<div class="sh"><div><p class="eb">Khóa học</p><h2>Chọn khóa <span class="hl">phù hợp với bạn</span></h2><p class="lead">Học online linh hoạt cùng Cô Lucy hoặc học lớp cùng giáo viên theo lịch cố định.</p></div>
-<div class="flt" role="tablist" aria-label="Lọc khóa học"><button class="on" data-f="all">Tất cả</button><button data-f="online">Học online</button><button data-f="lop">Lớp cùng giáo viên</button><button data-f="phatam">Phát âm</button></div></div>
-<div class="cg">
-<article class="cc rv" data-t="online">
-<div class="im"><img src="img/e4b-lop-hoc.jpg" alt="Lớp học E4B: Pre-A1 đến Chặng 4" loading="lazy"><div class="tg"><span class="o">Bán chạy</span><span>Học online · video</span></div></div>
-<div class="bd"><h3>E4B · English For Busy-ers cùng Cô Lucy</h3><p>Lộ trình A0 → B2 học qua video Cô Lucy giảng chi tiết, mỗi bài 15–20 phút, có web thực hành chấm điểm.</p>
-<ul><li>Pre-A1 và 5 chặng: phát âm → nói được → nói tự nhiên → nói chuyên nghiệp → nói thuyết phục</li><li>Nhóm Zalo hỗ trợ trọn đời, chỉnh phát âm & chữa bài nói</li><li>Từ Chặng 2: tặng tài liệu tiếng Anh chuyên ngành theo nghề</li></ul>
-<div class="ft"><div><small>Hình thức</small><b>Online · học trọn đời</b></div><a class="btn btn-p" href="https://e4b.lucinaenglishclass.com/">Chi tiết →</a></div></div>
-</article>
-<article class="cc rv" data-t="lop">
-<div class="im"><img src="../assets/afb6a410ccba2312b66e45dac5787cc2.jpg" alt="Học viên lớp Giao tiếp LEC" loading="lazy" onerror="this.style.display='none'"><div class="tg"><span class="o">Lớp cùng giáo viên</span><span>Đời sống</span></div></div>
-<div class="bd"><h3>Giao Tiếp Đời Sống · Level 0 → 4</h3><p>Du lịch, định cư, kết bạn, các tình huống hằng ngày. Lớp nhỏ, giáo viên kèm sát, có buổi học với giáo viên nước ngoài.</p>
-<ul><li>Mỗi level 3 tháng · 24 buổi · kiểm tra giữa và cuối khóa</li><li>Lớp 1-6 hoặc 1-1, 13 khung giờ từ 5:00 đến 22:00</li><li>Web thực hành và bài tập có hướng dẫn mỗi ngày</li></ul>
-<div class="ft"><div><small>Hình thức</small><b>Online qua Zoom · lịch cố định</b></div><a class="btn btn-p" href="https://dangkyhoc.lucinaenglishclass.com/">Chi tiết →</a></div></div>
-</article>
-<article class="cc rv" data-t="lop">
-<div class="im"><img src="../assets/952d0804e11e6cc0c0aff410cfe8eec3.jpg" alt="Giao lưu với giáo viên nước ngoài" loading="lazy"><div class="tg"><span class="o">Lớp cùng giáo viên</span><span>Công việc</span></div></div>
-<div class="bd"><h3>Giao Tiếp Công Việc · Level 1 → 4</h3><p>Phỏng vấn, họp hành, thuyết trình, đi công tác. Level 4 cá nhân hóa theo ngành nghề của bạn.</p>
-<ul><li>Công thức nói rõ ràng: PREP, 5W, PPF, SPSE…</li><li>Từ Level 2: tặng tài liệu giao tiếp chuyên ngành</li><li>Lớp 1-6 hoặc 1-1, theo dõi tiến bộ qua bài kiểm tra nói</li></ul>
-<div class="ft"><div><small>Hình thức</small><b>Online qua Zoom · lịch cố định</b></div><a class="btn btn-p" href="https://dangkyhoc.lucinaenglishclass.com/">Chi tiết →</a></div></div>
-</article>
-<article class="cc rv" data-t="phatam online">
+<div class="sh"><div><p class="eb">Khóa học</p><h2>Chọn khóa <span class="hl">phù hợp với bạn</span></h2><p class="lead">Học cùng Cô Lucy theo lộ trình online, hoặc học lớp cùng giáo viên LEC theo lịch cố định.</p></div></div>
+<div class="flt" id="flt1" aria-label="Lọc khóa học"><button class="on" data-f="all">Tất cả</button><button data-f="lucy">Khóa học cùng Cô Lucy ▾</button><button data-f="gv">Khóa học cùng Giáo viên LEC</button></div>
+<div class="flt sub" id="flt2" hidden><button data-f="pa">Phát âm</button><button data-f="gt">Giao tiếp full kỹ năng (Đời sống & Công việc)</button></div>
+<h3 class="gh" data-g="lucy">Khóa học cùng Cô Lucy</h3>
+<div class="cg" data-g="lucy">
+<article class="cc rv" data-t="lucy pa">
 <div class="im"><img src="../phat-am-21/assets/3be114ed674a9fe47e7d76bb163517bb.jpg" alt="Khóa 21 Ngày Chinh Phục Phát Âm" loading="lazy" onerror="this.src='../bio/assets/lucy-avatar.jpg'"><div class="tg"><span class="o">Mới</span><span>Phát âm</span></div></div>
 <div class="bd"><h3>21 Ngày Chinh Phục Phát Âm cùng Cô Lucy</h3><p>Nói Chuẩn · Nói Hay · Nói Nhanh. Mỗi ngày 1 video ngắn: IPA, trọng âm, nối âm, ngắt nghỉ và ngữ điệu.</p>
 <ul><li>Video khẩu hình 44 âm và web luyện tai chấm điểm</li><li>Cô Lucy chấm chữa, chỉnh âm qua Zalo suốt khóa</li><li>Tặng 1 buổi Zoom chỉnh sửa, chữa bài cùng Cô Lucy</li></ul>
 <div class="ft"><div><small>Hình thức</small><b>Online · 21 ngày</b></div><a class="btn btn-p" href="https://dangkyhoc.lucinaenglishclass.com/phat-am-21/">Chi tiết →</a></div></div>
+</article>
+<article class="cc rv" data-t="lucy gt">
+<div class="im"><img src="img/e4b-lop-hoc.jpg" alt="Lớp học E4B: Pre-A1 đến Chặng 4" loading="lazy"><div class="tg"><span class="o">Bán chạy</span><span>Giao tiếp full kỹ năng</span></div></div>
+<div class="bd"><h3>E4B · Giao tiếp full kỹ năng cùng Cô Lucy</h3><p>Đời sống & công việc, A0 → B2: phát âm, nghe, nói, phản xạ, củng cố ngữ pháp và từ vựng. Học qua video Cô Lucy giảng chi tiết, có web thực hành chấm điểm.</p>
+<ul><li>Pre-A1 và 5 chặng: phát âm → nói được → nói tự nhiên → nói chuyên nghiệp → nói thuyết phục</li><li>Nhóm Zalo hỗ trợ trọn đời, chỉnh phát âm & chữa bài nói</li><li>Từ Chặng 2: tặng tài liệu tiếng Anh chuyên ngành theo nghề</li></ul>
+<div class="ft"><div><small>Hình thức</small><b>Online · học trọn đời</b></div><a class="btn btn-p" href="https://e4b.lucinaenglishclass.com/">Chi tiết →</a></div></div>
+</article>
+</div>
+<h3 class="gh" data-g="gv">Khóa học cùng Giáo viên LEC</h3>
+<div class="cg" data-g="gv">
+<article class="cc rv" data-t="gv">
+<div class="im"><img src="../assets/afb6a41071b6dad81c42c0ba7ae54ab2.jpg" alt="Học viên lớp Giao tiếp LEC" loading="lazy"><div class="tg"><span class="o">Lớp cùng giáo viên LEC</span><span>Đời sống & Công việc</span></div></div>
+<div class="bd"><h3>Giao Tiếp Full Kỹ Năng · Đời Sống & Công Việc</h3><p>Học trực tiếp cùng giáo viên LEC qua Zoom theo lịch cố định, lớp nhỏ, kèm sát từng bạn. Chọn nhánh phù hợp mục tiêu của bạn.</p>
+<ul><li><b>Đời sống</b> (Level 0 → 4): du lịch, định cư, kết bạn, tình huống hằng ngày</li><li><b>Công việc</b> (Level 1 → 4): phỏng vấn, họp, thuyết trình, đi công tác</li><li>Mỗi level 3 tháng · 24 buổi · lớp 1-6 hoặc 1-1 · 13 khung giờ 5:00–22:00</li><li>Từ Level 2: tặng tài liệu giao tiếp chuyên ngành theo nghề</li></ul>
+<div class="ft"><div><small>Hình thức</small><b>Online qua Zoom · lịch cố định</b></div><a class="btn btn-p" href="https://dangkyhoc.lucinaenglishclass.com/">Chi tiết →</a></div></div>
 </article>
 </div>
 </div></section>
@@ -357,14 +359,12 @@ footer ul{list-style:none;padding:0;margin:0;display:grid;gap:9px;font-size:15px
 </div></section>
 
 <section class="sec" id="giang-vien"><div class="wrap">
-<div class="sh"><div><p class="eb">Đội ngũ</p><h2>Người dẫn dắt & <span class="hl">đội ngũ giáo viên</span></h2></div></div>
+<div class="sh"><div><p class="eb">Người dẫn dắt</p><h2>Học cùng <span class="hl">Cô Lucy</span></h2></div></div>
 <div class="lucy rv">
 <img src="../assets/bf8f35d3a30899a079505bbdc38a172e.jpg" alt="Cô Lucy" loading="lazy" onerror="this.src='../bio/assets/lucy-avatar.jpg'">
 <div><span class="rl">Founder & Academic Head</span><h3>Cô Lucy · Nguyễn Nhung</h3>
 <ul><li>Cử nhân Tiếng Anh Thương mại, Đại học Ngoại thương · CEFR C1 · TESOL 120h</li><li>Chứng chỉ Nghiệp vụ sư phạm giảng dạy cao đẳng, đại học</li><li>10+ năm giảng dạy, 5+ năm đại diện kinh doanh cho các tập đoàn toàn cầu</li><li>Nhiều lần MVP của tháng, quý tại doanh nghiệp toàn cầu</li><li>Đối tác đào tạo tiếng Anh cho PVF, Interspace Vietnam, Metawork</li></ul></div>
 </div>
-<div class="tg2" id="tchs"></div>
-<div class="ctr"><button class="btn btn-l" id="tm">Xem tất cả giáo viên</button></div>
 </div></section>
 
 <section class="sec soft" style="padding-bottom:110px"><div class="wrap">
@@ -397,7 +397,7 @@ footer ul{list-style:none;padding:0;margin:0;display:grid;gap:9px;font-size:15px
 <label>Họ và tên<input name="name" autocomplete="name" required placeholder="Nguyễn Văn A"></label>
 <label>Số điện thoại (Zalo)<input name="phone" type="tel" autocomplete="tel" required placeholder="09xx xxx xxx"></label>
 <label>Email (không bắt buộc)<input name="email" type="email" autocomplete="email" placeholder="ban@email.com"></label>
-<label>Khóa bạn quan tâm<select name="course"><option>Chưa chắc, cần tư vấn</option><option>E4B · học online cùng Cô Lucy</option><option>Giao Tiếp Đời Sống</option><option>Giao Tiếp Công Việc</option><option>21 Ngày Chinh Phục Phát Âm</option></select></label>
+<label>Khóa bạn quan tâm<select name="course"><option>Chưa chắc, cần tư vấn</option><option>Cùng Cô Lucy · 21 Ngày Chinh Phục Phát Âm</option><option>Cùng Cô Lucy · E4B Giao tiếp full kỹ năng</option><option>Cùng giáo viên LEC · Giao tiếp Đời sống</option><option>Cùng giáo viên LEC · Giao tiếp Công việc</option></select></label>
 <label>Lời nhắn (không bắt buộc)<textarea name="note" rows="3" placeholder="Mục tiêu, thời gian rảnh của bạn…"></textarea></label>
 <button class="btn btn-o" type="submit" style="width:100%">Gửi đăng ký tư vấn</button>
 <div class="msg" id="lm" role="status"></div>
@@ -410,7 +410,7 @@ footer ul{list-style:none;padding:0;margin:0;display:grid;gap:9px;font-size:15px
 <div class="fg">
 <div><span class="flogo"><img src="../bio/assets/lec-logo.png" alt="Lucina English Class"></span><p style="margin:16px 0 0;font-size:15px">Tiếng Anh giao tiếp cho người bận rộn. Nói chuẩn, nói hay, nói tự tin.</p>
 <div class="soc"><a href="https://www.facebook.com/lucinaenglishclass" aria-label="Facebook" target="_blank" rel="noopener">f</a><a href="https://www.youtube.com/@lucinaenglishclass" aria-label="YouTube" target="_blank" rel="noopener">▶</a><a href="https://www.tiktok.com/@tienganhchonguoibanron" aria-label="TikTok" target="_blank" rel="noopener">♪</a><a href="https://www.facebook.com/groups/hoctienganh.lucinaenglishclass" aria-label="Nhóm Facebook" target="_blank" rel="noopener">👥</a></div></div>
-<div><h4>Khóa học</h4><ul><li><a href="https://e4b.lucinaenglishclass.com/">E4B · Học online cùng Cô Lucy</a></li><li><a href="https://dangkyhoc.lucinaenglishclass.com/">Giao Tiếp Đời Sống</a></li><li><a href="https://dangkyhoc.lucinaenglishclass.com/">Giao Tiếp Công Việc</a></li><li><a href="https://dangkyhoc.lucinaenglishclass.com/phat-am-21/">21 Ngày Chinh Phục Phát Âm</a></li></ul></div>
+<div><h4>Khóa học</h4><ul><li><a href="https://e4b.lucinaenglishclass.com/">E4B · Học online cùng Cô Lucy</a></li><li><a href="https://dangkyhoc.lucinaenglishclass.com/">Lớp cùng giáo viên LEC · Đời sống & Công việc</a></li><li><a href="https://dangkyhoc.lucinaenglishclass.com/phat-am-21/">21 Ngày Chinh Phục Phát Âm</a></li></ul></div>
 <div><h4>Liên kết</h4><ul><li><a href="#ve-lec">Về LEC</a></li><li><a href="#lo-trinh">Lộ trình</a></li><li><a href="https://dangkyhoc.lucinaenglishclass.com/bai-test/">Test trình độ</a></li><li><a href="../tai-lieu/">Tài liệu miễn phí</a></li><li><a href="https://thuchanh.lucinaenglishclass.com/">Web thực hành</a></li><li><a href="https://dangkyhoc.lucinaenglishclass.com/bio/">Cô Lucy · Link</a></li></ul></div>
 <div><h4>Liên hệ</h4><ul><li>Zalo LEC: <a href="https://zalo.me/0877986766">0877 986 766</a></li><li>Zalo Cô Lucy: <a href="https://zalo.me/0876807971">0876 807 971</a></li><li><a href="mailto:lucinaenglishclass@gmail.com">lucinaenglishclass@gmail.com</a></li><li>CS1: Vinhomes Ocean Park, Hà Nội</li><li>CS2: Bắc Từ Liêm, Hà Nội</li></ul></div>
 </div>
@@ -429,9 +429,12 @@ var mb=document.getElementById('mb'),nav=document.getElementById('nav');
 mb.onclick=function(){var o=nav.classList.toggle('open');mb.setAttribute('aria-expanded',o)};
 nav.querySelectorAll('a').forEach(function(a){a.onclick=function(){nav.classList.remove('open')}});
 // course filter
-document.querySelectorAll('.flt button').forEach(function(b){b.onclick=function(){
- document.querySelectorAll('.flt button').forEach(function(x){x.classList.toggle('on',x===b)});
- var f=b.dataset.f;document.querySelectorAll('.cc').forEach(function(c){c.hidden=!(f==='all'||c.dataset.t.split(' ').indexOf(f)>-1)})}});
+var f1=document.getElementById('flt1'),f2=document.getElementById('flt2');
+function show(g,sub){document.querySelectorAll('[data-g]').forEach(function(x){x.hidden=!(g==='all'||x.dataset.g===g)});
+ document.querySelectorAll('.cc').forEach(function(c){c.hidden=!!sub&&c.dataset.t.split(' ').indexOf(sub)<0});
+ f2.hidden=g!=='lucy';f2.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.f===sub)})}
+f1.querySelectorAll('button').forEach(function(b){b.onclick=function(){f1.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});show(b.dataset.f,'')}});
+f2.querySelectorAll('button').forEach(function(b){b.onclick=function(){show('lucy',b.classList.contains('on')?'':b.dataset.f)}});
 // videos
 var V=[['2994a7934f7e6e8064733630f3895cb7','0ceec9ac1593f673c94b58ce704e13c6'],['565a72ec233d18e697d703893e9dcdfa','a1c7dd22f63cb3e21f5099fa01846664'],['fa98828097bc280dedd5d8d93498e1ab','20fcdca8907e48086dfae36100a89358'],['f957651f82f50a91ce55ab615ef00d24','df8c74f86b926ef83c963455ae8ba743'],['9ce419f176652f5b2b0827cb511859b1','bfeee97d755df245ac6280665ddc56dd'],['0c0f4751a7c36bfa212519ff4a891df0','c368c27984e898f46d4c28cfd05dcf7b'],['240761324f10c57f3606d27eb0dad1d5','7c103a7bd25ca1dc0f4fd103467ac0b2'],['fd69a1aafd790a0b6f56971817d5ef4f','8eb7069f90e44ffe4262d478a8df8cc5']];
 document.getElementById('vids').innerHTML=V.map(function(v){return '<figure><video src="'+A+v[0]+'.mp4" poster="'+A+v[1]+'.jpg" controls playsinline preload="none"></video><figcaption>Hành trình học cùng LEC</figcaption></figure>'}).join('');
