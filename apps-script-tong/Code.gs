@@ -35,6 +35,7 @@ function chanOfVisit_(r){
   if (m === 'site:phat-am-21') return 'phatam';
   return 'lec';
 }
+const PAID_ = /thanh toán|kích hoạt|Đang học/;
 function isOwner_(){ return String(Session.getActiveUser().getEmail() || Session.getEffectiveUser().getEmail() || '').toLowerCase() === OWNER; }
 
 function doGet(){
@@ -79,14 +80,14 @@ function list_(){
   read_(SRC.e4b.id, 'Đăng ký').rows.forEach(r => out.channels.e4b.regs.push({
     id: r.id, createdAt: r.createdAt, name: r.name, phone: r.phone, email: r.email,
     product: [r.plan, r.level].filter(Boolean).join(' · '), amount: r.price, code: r.orderCode,
-    source: r.source, status: r.status || 'Mới đăng ký', note: r.note, paid: r.paidReportedAt, updatedAt: r.updatedAt}));
+    source: r.source, status: r.status || 'Mới đăng ký', note: r.note, paid: r.paidReportedAt, paidAt: r.paidReportedAt || '', updatedAt: r.updatedAt}));
   read_(SRC.e4b.id, 'Lượt truy cập').rows.forEach(r => out.channels.e4b.visits.push({day: String(r.day).slice(0, 10), source: r.source || ''}));
   // LEC (+ Web chính, Phát âm)
   read_(SRC.lec.id, 'Đăng ký').rows.forEach(r => {
     const ch = chanOfLead_(r);
     out.channels[ch].regs.push({id: r.id, createdAt: r.createdAt, name: r.name, phone: r.phone, email: r.email,
       product: String(r.course || '').replace(/^\[(Trang chính|Phát âm 21)\]\s*/, ''), amount: r.amount, code: r.orderCode,
-      source: r.source || r.click || r.referrer || '', status: r.status || 'Mới đăng ký', note: r.note, paid: r.discounted, updatedAt: r.updatedAt});
+      source: r.source || r.click || r.referrer || '', status: r.status || 'Mới đăng ký', note: r.note, paid: r.discounted, paidAt: r.paidAt || '', updatedAt: r.updatedAt});
   });
   read_(SRC.lec.id, 'Lượt truy cập').rows.forEach(r => out.channels[chanOfVisit_(r)].visits.push({day: String(r.day).slice(0, 10), source: r.source || r.click || r.referrer || ''}));
   return out;
@@ -105,6 +106,13 @@ function update_(b){
       const j = d.cols.indexOf(c); if (j < 0) return;
       s.getRange(r._row, j + 1).setValue(String(f[c]).slice(0, 2000));
     });
+    // Ghi giờ thanh toán khi chuyển sang trạng thái đã trả tiền (để tính tổng thu theo ngày giờ)
+    if ('status' in f && PAID_.test(String(f.status))) {
+      const pc = key === 'e4b' ? 'paidReportedAt' : 'paidAt';
+      let j = d.cols.indexOf(pc);
+      if (j < 0) { j = d.cols.length; s.getRange(1, j + 1).setValue(pc); }
+      if (!r[pc]) s.getRange(r._row, j + 1).setValue(now_());
+    }
     const u = d.cols.indexOf('updatedAt'); if (u >= 0) s.getRange(r._row, u + 1).setValue(now_());
     return {ok: true};
   } finally { lock.releaseLock(); }
