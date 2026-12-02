@@ -37,10 +37,10 @@ function setup() {
       ['Phút dạy tối thiểu', 85, 'Dưới mức này: ❌ Không đạt (thiếu giờ). Lớp có thời lượng khác thì ghi ở tab LỚP.'],
       ['Dung sai thiếu giờ (phút)', 3, 'Thiếu ít hơn mức này vẫn tính đạt'],
       ['Khoảng trống cần xem (phút)', 4, 'Một đoạn không ai nói dài hơn mức này: ⚠️ Cần xem'],
-      ['Tổng trống không đạt (phút)', 12, 'Tổng các đoạn trống vượt mức này: ❌ Không đạt'],
+      ['Tổng trống cần xem kỹ (phút)', 12, 'Tổng các đoạn ít lời vượt mức này: ghi rõ để chị mở video xem (lời thoại chỉ ghi tiếng Anh nên không tự phạt)'],
       ['Chế độ', 'Chạy thử', '"Chạy thử" = chỉ báo, chưa tính phạt. Đổi thành "Áp dụng" khi chốt.'],
       ['Số ngày quét lại', 3, 'Mỗi đêm quét notes của N ngày gần nhất (buổi nào đã kiểm thì bỏ qua)'],
-      ['Tốc độ nói tối thiểu (từ/phút)', 70, 'Dùng để ước lượng đoạn im lặng giữa 2 mốc lời thoại']]);
+      ['Tốc độ nói tối thiểu (từ/phút)', 25, 'Dùng để ước lượng đoạn im lặng giữa 2 mốc lời thoại']]);
     st.getRange(1, 1, 1, 3).setFontWeight('bold').setBackground('#F6F0FC');
     st.setColumnWidth(1, 230); st.setColumnWidth(3, 520);
   }
@@ -50,9 +50,9 @@ function setup() {
     fl.getRange(1, 1, 6, 4).setValues([
       ['Phần', 'Từ khóa nhận diện (tiếng Anh, cách nhau dấu phẩy)', 'Tối đa (phút)', 'Tối thiểu (phút)'],
       ['Khởi động', 'warm-up, warm up, greeting, daily routine, small talk, check-in, review previous', 10, ''],
-      ['Phát âm', 'pronunciation, phonics, sound, vowel, consonant, stress, intonation, ipa, minimal pair', 15, 5],
-      ['Từ vựng & mẫu câu', 'vocabulary, phrase, collocation, structure, grammar, pattern, expression, sentence', '', 20],
-      ['Luyện nói', 'speaking, role-play, roleplay, conversation, practice, discussion, presentation, describe, talk about', '', 25],
+      ['Phát âm', 'pronunciation, phonics, sound, vowel, consonant, stress, intonation, ipa, minimal pair', 15, ''],
+      ['Từ vựng & mẫu câu', 'vocabulary, phrase, collocation, structure, grammar, pattern, expression, sentence', '', ''],
+      ['Luyện nói', 'speaking, role-play, roleplay, conversation, practice, discussion, presentation, describe, talk about', '', ''],
       ['Tổng kết & BTVN', 'homework, wrap up, wrap-up, summary, recap, assignment, conclude', 10, '']]);
     fl.getRange(1, 1, 1, 4).setFontWeight('bold').setBackground('#F6F0FC');
     fl.setColumnWidth(2, 560);
@@ -81,12 +81,17 @@ function cfg_(ss) {
   ss.getSheetByName('LỚP').getDataRange().getValues().slice(1).forEach(function (r) {
     if (r[0]) cls[String(r[0]).trim().toUpperCase()] = {teacher: String(r[1] || '').trim(), minutes: Number(r[2]) || 0}; });
   return {minMin: Number(m['Phút dạy tối thiểu']) || 85, tol: Number(m['Dung sai thiếu giờ (phút)']) || 0,
-    gapWarn: Number(m['Khoảng trống cần xem (phút)']) || 4, gapFail: Number(m['Tổng trống không đạt (phút)']) || 12,
-    days: Number(m['Số ngày quét lại']) || 3, wpm: Number(m['Tốc độ nói tối thiểu (từ/phút)']) || 70, flow: flow, cls: cls};
+    gapWarn: Number(m['Khoảng trống cần xem (phút)']) || 4, gapFail: Number(m['Tổng trống cần xem kỹ (phút)'] || m['Tổng trống không đạt (phút)']) || 12,
+    days: Number(m['Số ngày quét lại']) || 3, wpm: Number(m['Tốc độ nói tối thiểu (từ/phút)']) || 25, flow: flow, cls: cls};
 }
 
 /* ---------------- CHẠY HẰNG ĐÊM ---------------- */
 function checkNew() { return runSince_(null); }
+function resetAndRecheck() {   // xóa kết quả cũ (giữ cột Chị duyệt nếu đã điền thì KHÔNG xóa) rồi quét lại 7 ngày
+  var sh = ss_().getSheetByName('BUỔI DẠY'), n = sh.getLastRow();
+  if (n > 1) { var v = sh.getRange(2, 1, n - 1, COLS.length).getValues(); if (!v.some(function (r) { return r[COLS.indexOf('Chị duyệt')] || r[COLS.indexOf('Ghi chú')]; })) sh.deleteRows(2, n - 1); }
+  return checkLastDays(7);
+}
 function checkLastDays(n) { return runSince_(n || 7); }   // chạy tay khi cần quét lại nhiều ngày
 
 function runSince_(nDays) {
@@ -206,8 +211,10 @@ function analyze_(f, c) {
   // --- kết luận ---
   var need = cl.minutes || c.minMin, reasons = [], level = 0;
   if (teachMin < need - c.tol) { reasons.push('Thiếu giờ: dạy ' + Math.round(teachMin) + "'/" + need + "'"); level = 2; }
-  if (gapSum >= c.gapFail) { reasons.push('Tổng trống ' + Math.round(gapSum) + "'"); level = 2; }
-  else if (gaps.length) { reasons.push(gaps.length + ' khoảng trống ≥' + c.gapWarn + "'"); level = Math.max(level, 1); }
+  // Lời thoại chỉ ghi tiếng Anh: đoạn GV giảng tiếng Việt cũng có thể trông như "trống",
+  // nên khoảng trống chỉ báo ⚠️ để chị mở video xem, không tự kết luận Không đạt.
+  if (gapSum >= c.gapFail) { reasons.push('Nhiều đoạn ít lời (' + Math.round(gapSum) + "') – xem video"); level = Math.max(level, 1); }
+  else if (gaps.length) { reasons.push(gaps.length + ' đoạn ít lời ≥' + c.gapWarn + "'"); level = Math.max(level, 1); }
   if (secs.length >= 3) c.flow.forEach(function (fl) {
     var v = alloc[fl.name] || 0;
     if (fl.max && v > fl.max + 2) { reasons.push(fl.name + ' ' + Math.round(v) + "' (tối đa " + fl.max + "')"); level = Math.max(level, 1); }
