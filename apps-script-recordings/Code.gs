@@ -149,6 +149,10 @@ function analyze_(f, c) {
     .replace(/\s*-\s*/g, ' ').replace(/\s+/g, ' ').trim();
   var tM = name0.match(/teacher\s+([A-Za-zÀ-ỹ]+)/i);
   var cl = c.cls[code] || {};
+  if (!cl.minutes) {   // dòng LỚP ghi từ khóa (vd CAK, KIDS) áp cho mọi lớp có từ đó trong mã/tên lịch
+    var hay = (code + ' ' + name0).toUpperCase();
+    Object.keys(c.cls).forEach(function (k) { if (!cl.minutes && c.cls[k].minutes && !/\d/.test(k) && hay.indexOf(k) >= 0) cl = {teacher: cl.teacher || '', minutes: c.cls[k].minutes}; });
+  }
   var teacher = cl.teacher || (tM ? tM[1].charAt(0).toUpperCase() + tM[1].slice(1).toLowerCase() : '');
 
   // --- lời thoại: các khối theo mốc thời gian ---
