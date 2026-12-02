@@ -35,6 +35,45 @@ function chanOfVisit_(r){
   if (m === 'site:phat-am-21') return 'phatam';
   return 'lec';
 }
+// Vận hành GV: sheet kết quả kiểm tra buổi dạy (tạo bởi Apps Script trên tài khoản teachers, chia sẻ cho OWNER)
+const GV_SHEET = '1d-bcFdEOzUu00MjJPjlC5IDhNNutADXwdbcARX0Iouw';
+const GV_EDIT = {duyet: 'Chị duyệt', phat: 'Tiền phạt', note: 'Ghi chú'};
+function gvDay_(v){
+  if (v instanceof Date) return Utilities.formatDate(v, 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd');
+  const m = String(v || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  return m ? m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2) : String(v || '').slice(0, 10);
+}
+function gvTime_(v){ return v instanceof Date ? Utilities.formatDate(v, 'Asia/Ho_Chi_Minh', 'HH:mm') : String(v || ''); }
+function readGv_(){
+  const ss = SpreadsheetApp.openById(GV_SHEET), sh = ss.getSheetByName('BUỔI DẠY');
+  const v = sh.getDataRange().getValues(), cols = (v.shift() || []).map(String), k = n => cols.indexOf(n);
+  let mode = '';
+  try { const st = ss.getSheetByName('CÀI ĐẶT').getDataRange().getValues(); st.forEach(r => { if (r[0] === 'Chế độ') mode = String(r[1]); }); } catch (e) {}
+  const map = {};
+  try { ss.getSheetByName('LỚP').getDataRange().getValues().slice(1).forEach(r => { if (r[0] && r[1]) map[String(r[0]).trim().toUpperCase()] = String(r[1]).trim(); }); } catch (e) {}
+  const rows = v.filter(r => r[k('docId')]).map(r => ({
+    id: r[k('docId')], day: gvDay_(r[k('Ngày')]), time: gvTime_(r[k('Giờ')]), code: r[k('Mã lớp')], lv: r[k('Lớp / Level')], buoi: r[k('Buổi')],
+    gv: r[k('Giáo viên')] || map[String(r[k('Mã lớp')]).toUpperCase()] || '', rec: r[k('Phút ghi hình')], teach: r[k('Phút dạy thật')], late: r[k('Vào dạy sau (phút)')],
+    gaps: r[k('Khoảng trống')], gapSum: r[k('Tổng trống (phút)')], alloc: r[k('Phân bổ nội dung')], pron: r[k('Phát âm (phút)')],
+    gvTalk: r[k('% GV nói')], hv: r[k('Số HV phát biểu')], kq: r[k('Kết quả máy')], why: r[k('Lý do')],
+    duyet: r[k('Chị duyệt')], phat: r[k('Tiền phạt')], note: r[k('Ghi chú')], recUrl: r[k('Link record')], notesUrl: r[k('Link notes')]}));
+  return {ok: true, mode: mode || 'Chạy thử', sheetUrl: ss.getUrl(), rows: rows};
+}
+function gvUpdate_(b){
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sh = SpreadsheetApp.openById(GV_SHEET).getSheetByName('BUỔI DẠY');
+    const v = sh.getDataRange().getValues(), cols = v[0].map(String), ki = cols.indexOf('docId');
+    const i = v.findIndex((r, j) => j > 0 && r[ki] === b.id);
+    if (i < 1) return {ok: false, error: 'Không tìm thấy buổi dạy.'};
+    Object.keys(b.fields || {}).forEach(f => {
+      const c = cols.indexOf(GV_EDIT[f]); if (c < 0) return;
+      sh.getRange(i + 1, c + 1).setValue(f === 'phat' ? (Number(String(b.fields[f]).replace(/[^\d]/g, '')) || '') : String(b.fields[f]).slice(0, 2000));
+    });
+    return {ok: true};
+  } finally { lock.releaseLock(); }
+}
+
 const PAID_ = /thanh toán|kích hoạt|Đang học/;
 function isOwner_(){ return String(Session.getActiveUser().getEmail() || Session.getEffectiveUser().getEmail() || '').toLowerCase() === OWNER; }
 
@@ -70,6 +109,7 @@ function api(action, b){
   b = b || {};
   if (action === 'list') return list_();
   if (action === 'update') return update_(b);
+  if (action === 'gvUpdate') return gvUpdate_(b);
   return {ok: false, error: 'Yêu cầu không hợp lệ.'};
 }
 
@@ -90,6 +130,7 @@ function list_(){
       source: r.source || r.click || r.referrer || '', status: r.status || 'Mới đăng ký', note: r.note, paid: r.discounted, paidAt: r.paidAt || '', updatedAt: r.updatedAt});
   });
   read_(SRC.lec.id, 'Lượt truy cập').rows.forEach(r => out.channels[chanOfVisit_(r)].visits.push({day: String(r.day).slice(0, 10), source: r.source || r.click || r.referrer || ''}));
+  try { out.gv = readGv_(); } catch (err) { out.gv = {ok: false, error: String(err), rows: []}; }
   return out;
 }
 

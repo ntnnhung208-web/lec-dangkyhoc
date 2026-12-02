@@ -66,6 +66,14 @@ td textarea{font:inherit;font-size:13.5px;border:1.5px solid var(--line);border-
 .empty{padding:30px;text-align:center;color:var(--mut)}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--pd);color:#fff;border-radius:12px;padding:10px 16px;font-weight:700;display:none}
 .load{padding:60px;text-align:center;color:var(--mut);font-weight:700}
+.gvk .kpi b{font-size:26px}.kok b{color:var(--ok)!important}.kwa b{color:#B45309!important}.kno b{color:#B91C1C!important}
+.pill{display:inline-block;border-radius:999px;padding:3px 10px;font-weight:800;font-size:13px;white-space:nowrap}
+.p-ok{background:var(--okb);color:var(--ok)}.p-wa{background:#FFF4E0;color:#B45309}.p-no{background:#FDECEC;color:#B91C1C}
+.gvt td{font-size:13.5px}.gvt .why{color:var(--mut);font-size:12.5px;margin-top:4px;max-width:300px}
+.gvt input.ph{font:inherit;font-size:13.5px;border:1.5px solid var(--line);border-radius:8px;padding:5px 8px;width:110px}
+.gvt .al{font-size:12.5px;color:var(--mut);max-width:260px}.gvt .gp{white-space:pre-line;font-size:12.5px;color:#B45309}
+.note{background:#FFF8EC;border:1px solid #F4D9A8;border-radius:14px;padding:12px 16px;color:#7A4A06;font-size:14px;margin-bottom:14px}
+.tsum td.m,.tsum th.m{text-align:right}
 @media (max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}.grid4{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}}
 @media (max-width:560px){.grid4{grid-template-columns:1fr}}
 </style>
@@ -78,7 +86,8 @@ td textarea{font:inherit;font-size:13.5px;border:1.5px solid var(--line);border-
 <main id="app"><div class="load">Đang tải dữ liệu…</div></main>
 <div class="toast" id="toast"></div>
 <script>
-var CH=[['all','Tổng quan'],['web','Web chính'],['e4b','E4B'],['lec','LEC Giao tiếp'],['phatam','Phát âm 21 ngày']];
+var CH=[['all','Tổng quan'],['web','Web chính'],['e4b','E4B'],['lec','LEC Giao tiếp'],['phatam','Phát âm 21 ngày'],['gv','Vận hành GV']];
+var gm='',gt='',gk='';
 var COL={web:'#3B82F6',e4b:'#5D0390',lec:'#F7941D',phatam:'#16A34A'};
 var LINK={web:'https://lucinaenglishclass.com/',e4b:'https://e4b.lucinaenglishclass.com/',lec:'https://dangkyhoc.lucinaenglishclass.com/',phatam:'https://dangkyhoc.lucinaenglishclass.com/phat-am-21/'};
 var D=null,tab='all',days=30,q='',fs='';
@@ -111,7 +120,7 @@ function stats(ch,n){var c=D.channels[ch],from=since(n);
  var paid=regs.filter(function(r){return isPaid(r.status)}).length;
  return {regs:regs.length,visits:vis.length,paid:paid,today:c.regs.filter(function(r){return day(r.createdAt)===today()}).length,
   vtoday:c.visits.filter(function(v){return v.day===today()}).length,conv:vis.length?(regs.length/vis.length*100):0,newc:c.regs.filter(function(r){return (r.status||'Mới đăng ký')==='Mới đăng ký'}).length}}
-function tabs(){document.getElementById('tabs').innerHTML=CH.map(function(c){var n=c[0]==='all'?0:stats(c[0],3650).newc;return '<button data-t="'+c[0]+'" class="'+(tab===c[0]?'on':'')+'">'+c[1]+(n?'<em title="Mới đăng ký chưa xử lý">'+n+'</em>':'')+'</button>'}).join('');
+function tabs(){document.getElementById('tabs').innerHTML=CH.map(function(c){var n=c[0]==='all'?0:c[0]==='gv'?gvPending():stats(c[0],3650).newc;return '<button data-t="'+c[0]+'" class="'+(tab===c[0]?'on':'')+'">'+c[1]+(n?'<em title="'+(c[0]==='gv'?'Buổi Không đạt chưa duyệt':'Mới đăng ký chưa xử lý')+'">'+n+'</em>':'')+'</button>'}).join('');
  document.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function(){tab=b.dataset.t;q='';fs='';render()}})}
 function rangeBar(){return '<div class="range">'+[[1,'Hôm nay'],[7,'7 ngày'],[30,'30 ngày'],[90,'90 ngày'],[3650,'Tất cả']].map(function(r){return '<button data-d="'+r[0]+'" class="'+(days===r[0]?'on':'')+'">'+r[1]+'</button>'}).join('')+'</div>'}
 function bindRange(){document.querySelectorAll('.range button').forEach(function(b){b.onclick=function(){days=+b.dataset.d;render()}})}
@@ -138,7 +147,7 @@ function channel(ch){var s=stats(ch,days),st=D.statuses[ch],from=since(days);
  revenue([ch])+'<div class="tools"><input id="q" placeholder="Tìm tên, SĐT, email, mã…" value="'+esc(q)+'"><select id="fs"><option value="">Tất cả trạng thái</option>'+st.map(function(x){return '<option'+(x===fs?' selected':'')+'>'+x+'</option>'}).join('')+'</select><span style="color:var(--mut);font-weight:700">'+regs.length+' đăng ký</span><button class="btn" id="csv" style="margin-left:auto">⬇ Tải CSV</button></div>'+
  '<div class="tbl"><table><thead><tr><th>Thời gian</th><th>Khách</th><th>Liên hệ</th><th>Khóa / gói</th><th>Số tiền · mã</th><th>Nguồn</th><th>Trạng thái</th><th>Ghi chú</th></tr></thead><tbody>'+
  (regs.length?regs.map(function(r){var ph=String(r.phone||'').replace(/\D/g,'');return '<tr data-id="'+esc(r.id)+'"><td>'+esc(String(r.createdAt).replace('T',' ').slice(0,16))+'</td><td><div class="nm">'+esc(r.name)+'</div></td><td><a href="https://zalo.me/'+ph+'" target="_blank">'+esc(r.phone)+'</a><div class="sub">'+esc(r.email)+'</div></td><td>'+esc(r.product)+'</td><td>'+esc(money(r.amount))+'<div class="sub">'+esc(r.code)+(r.paid?' · '+esc(r.paid):'')+'</div></td><td>'+esc(r.source)+'</td><td><select class="ss">'+st.map(function(x){return '<option'+(x===(r.status||'Mới đăng ký')?' selected':'')+'>'+x+'</option>'}).join('')+'</select></td><td><textarea class="nt" rows="2">'+esc(r.note)+'</textarea></td></tr>'}).join(''):'<tr><td colspan="8" class="empty">Chưa có đăng ký trong khoảng thời gian này.</td></tr>')+'</tbody></table></div>'}
-function render(){tabs();var a=document.getElementById('app');a.innerHTML=tab==='all'?overview():channel(tab);bindRange();
+function render(){tabs();var a=document.getElementById('app');if(tab==='gv'){a.innerHTML=gvView();gvBind();return}a.innerHTML=tab==='all'?overview():channel(tab);bindRange();
  document.querySelectorAll('.ch[data-t]').forEach(function(c){c.onclick=function(){tab=c.dataset.t;render()}});
  var qi=document.getElementById('q');if(qi){qi.oninput=function(){q=qi.value;var p=qi.selectionStart;render();var n=document.getElementById('q');n.focus();n.setSelectionRange(p,p)};
   document.getElementById('fs').onchange=function(){fs=this.value;render()};
@@ -152,6 +161,52 @@ function csv(){var from=since(days),rows=D.channels[tab].regs.filter(function(r)
  var h=['createdAt','name','phone','email','product','amount','code','source','status','note'];
  var t='﻿'+h.join(',')+'\n'+rows.map(function(r){return h.map(function(k){return '"'+String(r[k]==null?'':r[k]).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='lec-'+tab+'-'+today()+'.csv';a.click()}
+/* ---------- VẬN HÀNH GV ---------- */
+function G(){return (D&&D.gv&&D.gv.rows)||[]}
+function gvPending(){return G().filter(function(r){return /Không đạt/.test(r.kq)&&!r.duyet}).length}
+function lvOf(r){return /Không đạt/.test(r.kq)?2:/Cần xem/.test(r.kq)?1:0}
+function pill(r){var l=lvOf(r);return '<span class="pill '+['p-ok','p-wa','p-no'][l]+'">'+esc(r.kq)+'</span>'}
+function months(){var m={};G().forEach(function(r){m[r.day.slice(0,7)]=1});return Object.keys(m).sort().reverse()}
+function gvName(r){return r.gv||'(chưa gán GV)'}
+function gvView(){if(!D.gv||D.gv.ok===false)return '<div class="load">Chưa đọc được sheet kiểm tra buổi dạy: '+esc(D.gv&&D.gv.error)+'</div>';
+ var ms=months();if(!gm||ms.indexOf(gm)<0)gm=ms[0]||'';
+ var rows=G().filter(function(r){return r.day.slice(0,7)===gm});
+ var teachers={};rows.forEach(function(r){teachers[gvName(r)]=1});
+ var vis=rows.filter(function(r){return(!gt||gvName(r)===gt)&&(gk===''||String(lvOf(r))===gk)}).sort(function(a,b){return(b.day+b.time).localeCompare(a.day+a.time)});
+ var ok=rows.filter(function(r){return lvOf(r)===0}).length,wa=rows.filter(function(r){return lvOf(r)===1}).length,no=rows.filter(function(r){return lvOf(r)===2}).length;
+ var fine=rows.reduce(function(s,r){return s+(r.duyet==='Phạt'?num(r.phat):0)},0);
+ var trial=/thử/i.test(D.gv.mode);
+ var by={};rows.forEach(function(r){var k=gvName(r),o=by[k]||(by[k]={n:0,ok:0,wa:0,no:0,teach:0,pron:0,talk:0,fine:0});o.n++;o[['ok','wa','no'][lvOf(r)]]++;o.teach+=num(r.teach);o.pron+=num(r.pron);o.talk+=num(r.gvTalk);if(r.duyet==='Phạt')o.fine+=num(r.phat)});
+ var mOpt=ms.map(function(m){return '<option value="'+m+'"'+(m===gm?' selected':'')+'>Tháng '+m.slice(5)+'/'+m.slice(0,4)+'</option>'}).join('');
+ return (trial?'<div class="note">🧪 <b>Đang chạy thử:</b> máy chỉ báo kết quả, chưa tính phạt. Chị xem và tick <b>Chị duyệt</b>; khi chốt quy định thì đổi "Chế độ" thành "Áp dụng" trong <a href="'+esc(D.gv.sheetUrl)+'" target="_blank">sheet kiểm tra</a>.</div>':'')+
+ '<div class="tools" style="margin-top:0"><select id="gm">'+mOpt+'</select><select id="gt"><option value="">Tất cả giáo viên</option>'+Object.keys(teachers).sort().map(function(t){return '<option'+(t===gt?' selected':'')+'>'+esc(t)+'</option>'}).join('')+'</select>'+
+ '<select id="gk"><option value="">Mọi kết quả</option><option value="2"'+(gk==='2'?' selected':'')+'>❌ Không đạt</option><option value="1"'+(gk==='1'?' selected':'')+'>⚠️ Cần xem</option><option value="0"'+(gk==='0'?' selected':'')+'>✅ Đạt</option></select>'+
+ '<a class="btn" style="margin-left:auto;text-decoration:none" href="'+esc(D.gv.sheetUrl)+'" target="_blank">Mở sheet · định mức ↗</a></div>'+
+ '<div class="kpis gvk">'+kpi('Buổi đã kiểm',rows.length,'tháng '+gm.slice(5)+'/'+gm.slice(0,4))+
+ '<div class="kpi kok"><span>✅ Đạt</span><b>'+ok+'</b><small>'+(rows.length?Math.round(ok/rows.length*100)+'%':'')+'</small></div>'+
+ '<div class="kpi kwa"><span>⚠️ Cần xem</span><b>'+wa+'</b><small>mở video kiểm lại</small></div>'+
+ '<div class="kpi kno"><span>❌ Không đạt</span><b>'+no+'</b><small>'+gvPending()+' buổi chưa duyệt</small></div>'+
+ '<div class="kpi rev"><span>Tiền phạt đã duyệt</span><b>'+vnd(fine)+'</b><small>'+(trial?'đang chạy thử':'tháng này')+'</small></div></div>'+
+ '<div class="card"><h4>Theo giáo viên</h4><div class="tbl"><table class="tsum" style="min-width:760px"><thead><tr><th>Giáo viên</th><th class="m">Số buổi</th><th class="m">✅</th><th class="m">⚠️</th><th class="m">❌</th><th class="m">TB phút dạy</th><th class="m">TB phát âm</th><th class="m">TB % GV nói</th><th class="m">Tiền phạt</th></tr></thead><tbody>'+
+ Object.keys(by).sort().map(function(k){var o=by[k];return '<tr><td><b>'+esc(k)+'</b></td><td class="m">'+o.n+'</td><td class="m">'+o.ok+'</td><td class="m">'+o.wa+'</td><td class="m">'+o.no+'</td><td class="m">'+Math.round(o.teach/o.n)+"'</td><td class=\"m\">"+Math.round(o.pron/o.n)+"'</td><td class=\"m\">"+Math.round(o.talk/o.n)+'%</td><td class="m">'+(o.fine?vnd(o.fine):'–')+'</td></tr>'}).join('')+
+ '</tbody></table></div>'+(teachers['(chưa gán GV)']?'<div class="sub" style="margin-top:8px;color:var(--mut)">Lớp "(chưa gán GV)": tên lịch Meet không có tên giáo viên. Chị điền Mã lớp → Giáo viên ở tab <b>LỚP</b> trong sheet, trang sẽ tự gán cho mọi buổi của lớp đó.</div>':'')+'</div>'+
+ '<div class="tbl" style="margin-top:16px"><table class="gvt" style="min-width:1250px"><thead><tr><th>Buổi</th><th>Giáo viên</th><th>Thời lượng</th><th>Nội dung</th><th>Đoạn ít lời</th><th>Kết quả máy</th><th>Chị duyệt</th><th>Tiền phạt</th><th>Ghi chú</th><th>Xem</th></tr></thead><tbody>'+
+ (vis.length?vis.map(function(r){return '<tr data-g="'+esc(r.id)+'"><td><b>'+esc(r.code)+'</b>'+(r.buoi?' · buổi '+esc(r.buoi):'')+'<div class="sub">'+esc(r.day.split('-').reverse().join('/'))+' '+esc(r.time)+'</div><div class="sub">'+esc(r.lv)+'</div></td>'+
+  '<td>'+esc(gvName(r))+'</td><td><b>'+esc(r.teach)+"'</b> dạy<div class=\"sub\">"+esc(r.rec)+"' ghi hình"+(num(r.late)>=5?' · vào muộn '+esc(r.late)+"'":'')+'</div><div class="sub">GV nói '+esc(r.gvTalk)+'% · '+esc(r.hv)+' HV</div></td>'+
+  '<td class="al">'+esc(r.alloc)+'</td><td class="gp">'+esc(r.gaps)+'</td><td>'+pill(r)+'<div class="why">'+esc(r.why)+'</div></td>'+
+  '<td><select class="gd"><option value=""></option>'+['Đồng ý kết quả','Bỏ qua (có lý do)','Phạt'].map(function(x){return '<option'+(x===r.duyet?' selected':'')+'>'+x+'</option>'}).join('')+'</select></td>'+
+  '<td><input class="ph" inputmode="numeric" placeholder="0đ" value="'+(num(r.phat)?num(r.phat).toLocaleString('vi-VN'):'')+'"></td><td><textarea class="gn" rows="2">'+esc(r.note)+'</textarea></td>'+
+  '<td>'+(r.recUrl?'<a href="'+esc(r.recUrl)+'" target="_blank">▶ Video</a><br>':'')+(r.notesUrl?'<a href="'+esc(r.notesUrl)+'" target="_blank">📝 Notes</a>':'')+'</td></tr>'}).join(''):'<tr><td colspan="10" class="empty">Chưa có buổi nào.</td></tr>')+
+ '</tbody></table></div>'}
+function gvBind(){['gm','gt','gk'].forEach(function(id){var e=document.getElementById(id);if(e)e.onchange=function(){window[id]=this.value;if(id==='gm'){gt='';gk=''}render()}});
+ document.querySelectorAll('tr[data-g]').forEach(function(tr){var id=tr.dataset.g;
+  tr.querySelector('.gd').onchange=function(){gvSave(id,{duyet:this.value})};
+  tr.querySelector('.ph').onchange=function(){gvSave(id,{phat:this.value})};
+  tr.querySelector('.gn').onchange=function(){gvSave(id,{note:this.value})}})}
+function gvSave(id,f){var r=G().filter(function(x){return x.id===id})[0];Object.assign(r,f);toast('Đang lưu…');
+ var b={id:id,fields:f};call('gvUpdate',b).then(function(j){toast(j&&j.ok?'Đã lưu':'Lỗi: '+(j&&j.error));render()}).catch(function(){
+  if(!window.EXEC){toast('Lỗi lưu');return}var fr=document.getElementById('pf');if(!fr){fr=document.createElement('iframe');fr.name='pf';fr.id='pf';fr.style.display='none';document.body.appendChild(fr)}
+  var fm=document.createElement('form');fm.method='POST';fm.action=window.EXEC;fm.target='pf';[['action','gvUpdate'],['b',JSON.stringify(b)]].forEach(function(kv){var i=document.createElement('input');i.type='hidden';i.name=kv[0];i.value=kv[1];fm.appendChild(i)});document.body.appendChild(fm);fm.submit();fm.remove();toast('Đã lưu');render()})}
 function show(j){if(!j||!j.ok){document.getElementById('app').innerHTML='<div class="load">'+esc(j&&j.error||'Không tải được dữ liệu')+'</div>';return}D=j;document.getElementById('upd').textContent='Cập nhật '+String(j.now).replace('T',' ').slice(0,16);render()}
 function load(){if(window.BOOT){var b=window.BOOT;window.BOOT=null;show(b);return}document.getElementById('upd').textContent='Đang tải…';call('list').then(function(j){if(!j||!j.ok){document.getElementById('app').innerHTML='<div class="load">'+esc(j&&j.error||'Không tải được dữ liệu')+'</div>';return}
  D=j;document.getElementById('upd').textContent='Cập nhật '+String(j.now).replace('T',' ').slice(0,16);render()}).catch(function(e){if(D){document.getElementById('upd').textContent='Bấm F5 để cập nhật';return}document.getElementById('app').innerHTML='<div class="load">Không tải được. Bấm F5 để tải lại trang.</div>'})}
