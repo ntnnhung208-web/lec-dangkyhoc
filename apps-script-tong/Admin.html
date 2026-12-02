@@ -162,13 +162,26 @@ function csv(){var from=since(days),rows=D.channels[tab].regs.filter(function(r)
  var t='﻿'+h.join(',')+'\n'+rows.map(function(r){return h.map(function(k){return '"'+String(r[k]==null?'':r[k]).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='lec-'+tab+'-'+today()+'.csv';a.click()}
 /* ---------- VẬN HÀNH GV ---------- */
+/* Quy chế phạt GV (sheet [LEC] Quy Chế Phạt Giáo Viên): cùng 1 lỗi, lần 2 x2, lần 3 x3; quá 3 lần → xem xét dừng hợp tác */
+var RULES=[{k:'record',name:'Quên record',base:25000,test:function(r){return /Quên record/.test(r.why)||!r.recUrl}},
+ {k:'flow',name:'Không dạy theo chuẩn flow',base:25000,test:function(r){return /\(tối (đa|thiểu)/.test(r.why)}}];
+function fineMap(){var m={},cnt={};G().slice().sort(function(a,b){return(a.day+a.time).localeCompare(b.day+b.time)}).forEach(function(r){
+ var mo=r.day.slice(0,7),out={sum:0,items:[],stop:false,hint:''};
+ RULES.forEach(function(R){if(!R.test(r))return;var key=gvName(r)+'|'+mo+'|'+R.k;cnt[key]=(cnt[key]||0)+1;var n=cnt[key];
+  out.sum+=R.base*Math.min(n,3);out.items.push(R.name+(n>1?' lần '+n+' (x'+Math.min(n,3)+')':''));if(n>3)out.stop=true});
+ if(/ít lời/.test(r.why))out.hint='Nếu video cho thấy làm việc riêng: lỗi "Thiếu tập trung" 100.000đ';
+ if(/Thiếu giờ/.test(r.why))out.hint=(out.hint?out.hint+' · ':'')+'Thiếu giờ: quy chế chưa có mức, chị tự quyết';
+ m[r.id]=out});return m}
+
 function G(){return (D&&D.gv&&D.gv.rows)||[]}
 function gvPending(){return G().filter(function(r){return /Không đạt/.test(r.kq)&&!r.duyet}).length}
 function lvOf(r){return /Không đạt/.test(r.kq)?2:/Cần xem/.test(r.kq)?1:0}
 function pill(r){var l=lvOf(r);return '<span class="pill '+['p-ok','p-wa','p-no'][l]+'">'+esc(r.kq)+'</span>'}
 function months(){var m={};G().forEach(function(r){m[r.day.slice(0,7)]=1});return Object.keys(m).sort().reverse()}
 function gvName(r){return r.gv||'(chưa gán GV)'}
-function gvView(){if(!D.gv||D.gv.ok===false)return '<div class="load">Chưa đọc được sheet kiểm tra buổi dạy: '+esc(D.gv&&D.gv.error)+'</div>';
+function fcell(f){if(!f)return '';return (f.sum?'<b>'+vnd(f.sum)+'</b><div class="why">'+esc(f.items.join(' + '))+'</div>':'<span class="sub">–</span>')+(f.stop?'<div class="why" style="color:#B91C1C;font-weight:800">Quá 3 lần cùng lỗi: xem xét dừng hợp tác</div>':'')+(f.hint?'<div class="why">'+esc(f.hint)+'</div>':'')}
+var FM={};
+function gvView(){FM=fineMap();if(!D.gv||D.gv.ok===false)return '<div class="load">Chưa đọc được sheet kiểm tra buổi dạy: '+esc(D.gv&&D.gv.error)+'</div>';
  var ms=months();if(!gm||ms.indexOf(gm)<0)gm=ms[0]||'';
  var rows=G().filter(function(r){return r.day.slice(0,7)===gm});
  var teachers={};rows.forEach(function(r){teachers[gvName(r)]=1});
@@ -186,21 +199,21 @@ function gvView(){if(!D.gv||D.gv.ok===false)return '<div class="load">Chưa đ�
  '<div class="kpi kok"><span>✅ Đạt</span><b>'+ok+'</b><small>'+(rows.length?Math.round(ok/rows.length*100)+'%':'')+'</small></div>'+
  '<div class="kpi kwa"><span>⚠️ Cần xem</span><b>'+wa+'</b><small>mở video kiểm lại</small></div>'+
  '<div class="kpi kno"><span>❌ Không đạt</span><b>'+no+'</b><small>'+gvPending()+' buổi chưa duyệt</small></div>'+
- '<div class="kpi rev"><span>Tiền phạt đã duyệt</span><b>'+vnd(fine)+'</b><small>'+(trial?'đang chạy thử':'tháng này')+'</small></div></div>'+
+ '<div class="kpi"><span>Phạt đề xuất (theo quy chế)</span><b>'+vnd(rows.reduce(function(s,r){return s+((FM[r.id]||{}).sum||0)},0))+'</b><small>chị duyệt từng buổi</small></div>'+'<div class="kpi rev"><span>Tiền phạt đã duyệt</span><b>'+vnd(fine)+'</b><small>'+(trial?'đang chạy thử':'tháng này')+'</small></div></div>'+
  '<div class="card"><h4>Theo giáo viên</h4><div class="tbl"><table class="tsum" style="min-width:760px"><thead><tr><th>Giáo viên</th><th class="m">Số buổi</th><th class="m">✅</th><th class="m">⚠️</th><th class="m">❌</th><th class="m">TB phút dạy</th><th class="m">TB phát âm</th><th class="m">TB % GV nói</th><th class="m">Tiền phạt</th></tr></thead><tbody>'+
  Object.keys(by).sort().map(function(k){var o=by[k];return '<tr><td><b>'+esc(k)+'</b></td><td class="m">'+o.n+'</td><td class="m">'+o.ok+'</td><td class="m">'+o.wa+'</td><td class="m">'+o.no+'</td><td class="m">'+Math.round(o.teach/o.n)+"'</td><td class=\"m\">"+Math.round(o.pron/o.n)+"'</td><td class=\"m\">"+Math.round(o.talk/o.n)+'%</td><td class="m">'+(o.fine?vnd(o.fine):'–')+'</td></tr>'}).join('')+
  '</tbody></table></div>'+(teachers['(chưa gán GV)']?'<div class="sub" style="margin-top:8px;color:var(--mut)">Lớp "(chưa gán GV)": tên lịch Meet không có tên giáo viên. Chị điền Mã lớp → Giáo viên ở tab <b>LỚP</b> trong sheet, trang sẽ tự gán cho mọi buổi của lớp đó.</div>':'')+'</div>'+
- '<div class="tbl" style="margin-top:16px"><table class="gvt" style="min-width:1250px"><thead><tr><th>Buổi</th><th>Giáo viên</th><th>Thời lượng</th><th>Nội dung</th><th>Đoạn ít lời</th><th>Kết quả máy</th><th>Chị duyệt</th><th>Tiền phạt</th><th>Ghi chú</th><th>Xem</th></tr></thead><tbody>'+
+ '<div class="tbl" style="margin-top:16px"><table class="gvt" style="min-width:1400px"><thead><tr><th>Buổi</th><th>Giáo viên</th><th>Thời lượng</th><th>Nội dung</th><th>Đoạn ít lời</th><th>Kết quả máy</th><th>Phạt đề xuất</th><th>Chị duyệt</th><th>Tiền phạt</th><th>Ghi chú</th><th>Xem</th></tr></thead><tbody>'+
  (vis.length?vis.map(function(r){return '<tr data-g="'+esc(r.id)+'"><td><b>'+esc(r.code)+'</b>'+(r.buoi?' · buổi '+esc(r.buoi):'')+'<div class="sub">'+esc(r.day.split('-').reverse().join('/'))+' '+esc(r.time)+'</div><div class="sub">'+esc(r.lv)+'</div></td>'+
   '<td>'+esc(gvName(r))+'</td><td><b>'+esc(r.teach)+"'</b> dạy<div class=\"sub\">"+esc(r.rec)+"' ghi hình"+(num(r.late)>=5?' · vào muộn '+esc(r.late)+"'":'')+'</div><div class="sub">GV nói '+esc(r.gvTalk)+'% · '+esc(r.hv)+' HV</div></td>'+
   '<td class="al">'+esc(r.alloc)+'</td><td class="gp">'+esc(r.gaps)+'</td><td>'+pill(r)+'<div class="why">'+esc(r.why)+'</div></td>'+
-  '<td><select class="gd"><option value=""></option>'+['Đồng ý kết quả','Bỏ qua (có lý do)','Phạt'].map(function(x){return '<option'+(x===r.duyet?' selected':'')+'>'+x+'</option>'}).join('')+'</select></td>'+
+  '<td>'+fcell(FM[r.id])+'</td><td><select class="gd"><option value=""></option>'+['Đồng ý kết quả','Bỏ qua (có lý do)','Phạt'].map(function(x){return '<option'+(x===r.duyet?' selected':'')+'>'+x+'</option>'}).join('')+'</select></td>'+
   '<td><input class="ph" inputmode="numeric" placeholder="0đ" value="'+(num(r.phat)?num(r.phat).toLocaleString('vi-VN'):'')+'"></td><td><textarea class="gn" rows="2">'+esc(r.note)+'</textarea></td>'+
-  '<td>'+(r.recUrl?'<a href="'+esc(r.recUrl)+'" target="_blank">▶ Video</a><br>':'')+(r.notesUrl?'<a href="'+esc(r.notesUrl)+'" target="_blank">📝 Notes</a>':'')+'</td></tr>'}).join(''):'<tr><td colspan="10" class="empty">Chưa có buổi nào.</td></tr>')+
+  '<td>'+(r.recUrl?'<a href="'+esc(r.recUrl)+'" target="_blank">▶ Video</a><br>':'')+(r.notesUrl?'<a href="'+esc(r.notesUrl)+'" target="_blank">📝 Notes</a>':'')+'</td></tr>'}).join(''):'<tr><td colspan="11" class="empty">Chưa có buổi nào.</td></tr>')+
  '</tbody></table></div>'}
 function gvBind(){['gm','gt','gk'].forEach(function(id){var e=document.getElementById(id);if(e)e.onchange=function(){window[id]=this.value;if(id==='gm'){gt='';gk=''}render()}});
  document.querySelectorAll('tr[data-g]').forEach(function(tr){var id=tr.dataset.g;
-  tr.querySelector('.gd').onchange=function(){gvSave(id,{duyet:this.value})};
+  tr.querySelector('.gd').onchange=function(){var f={duyet:this.value},r=G().filter(function(x){return x.id===id})[0];if(this.value==='Phạt'&&!num(r.phat)&&FM[id]&&FM[id].sum)f.phat=FM[id].sum;gvSave(id,f)};
   tr.querySelector('.ph').onchange=function(){gvSave(id,{phat:this.value})};
   tr.querySelector('.gn').onchange=function(){gvSave(id,{note:this.value})}})}
 function gvSave(id,f){var r=G().filter(function(x){return x.id===id})[0];Object.assign(r,f);toast('Đang lưu…');

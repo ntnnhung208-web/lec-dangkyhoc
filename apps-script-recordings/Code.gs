@@ -228,6 +228,7 @@ function analyze_(f, c) {
     if (fl.max && v > fl.max + 2) { reasons.push(fl.name + ' ' + Math.round(v) + "' (tối đa " + fl.max + "')"); level = Math.max(level, 1); }
     if (fl.min && v < fl.min - 2) { reasons.push(fl.name + ' ' + Math.round(v) + "' (tối thiểu " + fl.min + "')"); level = Math.max(level, 1); }
   });
+  if (!recUrl) { reasons.push('Quên record (có notes nhưng không có video)'); level = 2; }
   if (first > 10 * 60) { reasons.push('Bắt đầu nói sau ' + Math.round(first / 60) + "'"); level = Math.max(level, 1); }
   var verdict = ['✅ Đạt', '⚠️ Cần xem', '❌ Không đạt'][level];
 
