@@ -20,6 +20,7 @@ function setup() {
   if (id) { ss = SpreadsheetApp.openById(id); }
   else {
     ss = SpreadsheetApp.create('LEC · Kiểm tra buổi dạy GV');
+    ss.setSpreadsheetLocale('vi_VN'); ss.setSpreadsheetTimeZone(TZ);
     props_().setProperty('SHEET_ID', ss.getId());
   }
   var sh = ss.getSheetByName('BUỔI DẠY') || ss.getSheets()[0].setName('BUỔI DẠY');
@@ -87,7 +88,8 @@ function cfg_(ss) {
 
 /* ---------------- CHẠY HẰNG ĐÊM ---------------- */
 function checkNew() { return runSince_(null); }
-function resetAndRecheck() {   // xóa kết quả cũ (giữ cột Chị duyệt nếu đã điền thì KHÔNG xóa) rồi quét lại 7 ngày
+function resetAndRecheck() {
+  var s0 = ss_(); s0.setSpreadsheetLocale('vi_VN'); s0.setSpreadsheetTimeZone(TZ);   // xóa kết quả cũ (giữ cột Chị duyệt nếu đã điền thì KHÔNG xóa) rồi quét lại 7 ngày
   var sh = ss_().getSheetByName('BUỔI DẠY'), n = sh.getLastRow();
   if (n > 1) { var v = sh.getRange(2, 1, n - 1, COLS.length).getValues(); if (!v.some(function (r) { return r[COLS.indexOf('Chị duyệt')] || r[COLS.indexOf('Ghi chú')]; })) sh.deleteRows(2, n - 1); }
   return checkLastDays(7);
@@ -110,8 +112,10 @@ function runSince_(nDays) {
     catch (e) { Logger.log('Lỗi ' + f.getName() + ': ' + e); }
   }
   if (rows.length) {
-    rows.sort(function (a, b) { return (a[0] + a[1]).localeCompare(b[0] + b[1]); });
-    sh.getRange(sh.getLastRow() + 1, 1, rows.length, COLS.length).setValues(rows);
+    rows.sort(function (a, b) { return (a[0] - b[0]) || String(a[1]).localeCompare(String(b[1])); });
+    var r0 = sh.getLastRow() + 1;
+    sh.getRange(r0, 1, rows.length, COLS.length).setValues(rows);
+    sh.getRange(r0, 1, rows.length, 1).setNumberFormat('dd/MM/yyyy');
   }
   Logger.log('Đã kiểm ' + n + ' buổi mới, bỏ qua ' + skip + ' buổi đã kiểm.');
   return n;
@@ -135,8 +139,8 @@ function analyze_(f, c) {
 
   // --- thông tin buổi từ tiêu đề ---
   var dm = title.match(/(20\d\d)\/(\d\d)\/(\d\d)\s+(\d\d):(\d\d)/);
-  var dateStr = dm ? dm[3] + '/' + dm[2] + '/' + dm[1] : Utilities.formatDate(f.getDateCreated(), TZ, 'dd/MM/yyyy');
-  var timeStr = dm ? dm[4] + ':' + dm[5] : '';
+  var dateStr = dm ? new Date(Number(dm[1]), Number(dm[2]) - 1, Number(dm[3])) : new Date(f.getDateCreated().getTime());
+  var timeStr = dm ? "'" + dm[4] + ':' + dm[5] : '';
   var name0 = title.replace(/^\[Lucina English\]\s*/i, '').replace(/\s*-\s*20\d\d\/\d\d\/\d\d.*$/, '').trim();
   var codeM = name0.match(/\b(L\d{2,4}|CAK\d+|[A-Z]{2,5}\d{2,4})\b/i);
   var code = codeM ? codeM[1].toUpperCase() : '';
