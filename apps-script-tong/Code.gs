@@ -25,12 +25,23 @@ function read_(sheetId, name){
 }
 function chanOfLead_(r){
   const c = String(r.course || '');
+  if (r.mode === 'tai-lieu') return 'tailieu';
   if (c.indexOf('[Trang chính]') === 0) return 'web';
   if (c.indexOf('[Phát âm 21]') === 0) return 'phatam';
   return 'lec';
 }
+// Tài liệu tặng (trang chính /tai-lieu/): course = "[Trang chính] Tài liệu: X · Mục tiêu: Y · Link bình luận: Z"
+const TL_ST_ = ['Mới đăng ký','Đã liên hệ','Đã tư vấn','Đã mua khóa','Không quan tâm','Trùng'];
+function tlReg_(r){
+  const c = String(r.course || '').replace(/^\[Trang chính\]\s*/, '');
+  const g = (re) => { const m = c.match(re); return m ? m[1].trim() : ''; };
+  return {id: r.id, createdAt: r.createdAt, name: r.name, phone: r.phone, email: r.email,
+    product: g(/Tài liệu:\s*(.*?)(?:\s·\sMục tiêu:|$)/) || c, goal: g(/Mục tiêu:\s*(.*?)(?:\s·\sLink bình luận:|$)/), fb: g(/Link bình luận:\s*(\S+)/),
+    source: r.source || r.click || r.referrer || '', status: r.status || 'Mới đăng ký', note: r.note, updatedAt: r.updatedAt};
+}
 function chanOfVisit_(r){
   const m = String(r.medium || '');
+  if (r.campaign === 'tai-lieu') return 'tailieu';
   if (m === 'site:trang-chinh') return 'web';
   if (m === 'site:phat-am-21') return 'phatam';
   return 'lec';
@@ -126,8 +137,8 @@ function api(action, b){
 }
 
 function list_(){
-  const out = {ok: true, now: now_(), channels: {web: {regs: [], visits: []}, e4b: {regs: [], visits: []}, lec: {regs: [], visits: []}, phatam: {regs: [], visits: []}},
-    statuses: {web: SRC.lec.statuses, e4b: SRC.e4b.statuses, lec: SRC.lec.statuses, phatam: SRC.lec.statuses}};
+  const out = {ok: true, now: now_(), channels: {web: {regs: [], visits: []}, e4b: {regs: [], visits: []}, lec: {regs: [], visits: []}, phatam: {regs: [], visits: []}, tailieu: {regs: [], visits: []}},
+    statuses: {web: SRC.lec.statuses, e4b: SRC.e4b.statuses, lec: SRC.lec.statuses, phatam: SRC.lec.statuses, tailieu: TL_ST_}};
   // E4B
   read_(SRC.e4b.id, 'Đăng ký').rows.forEach(r => out.channels.e4b.regs.push({
     id: r.id, createdAt: r.createdAt, name: r.name, phone: r.phone, email: r.email,
@@ -137,6 +148,7 @@ function list_(){
   // LEC (+ Web chính, Phát âm)
   read_(SRC.lec.id, 'Đăng ký').rows.forEach(r => {
     const ch = chanOfLead_(r);
+    if (ch === 'tailieu') { out.channels.tailieu.regs.push(tlReg_(r)); return; }
     out.channels[ch].regs.push({id: r.id, createdAt: r.createdAt, name: r.name, phone: r.phone, email: r.email,
       product: String(r.course || '').replace(/^\[(Trang chính|Phát âm 21)\]\s*/, ''), amount: r.amount, code: r.orderCode,
       source: r.source || r.click || r.referrer || '', status: r.status || 'Mới đăng ký', note: r.note, paid: r.discounted, paidAt: r.paidAt || '', updatedAt: r.updatedAt});
