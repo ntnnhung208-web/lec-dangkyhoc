@@ -10,7 +10,7 @@
 const OWNER = 'ntn.nhung208@gmail.com';
 const SRC = {
   e4b: {id: '1zL7llZJQ52ZEetgLhaTrPkWXdJ-KeEEAvzxJ57pD1is',
-        statuses: ['Mới đăng ký','Đã liên hệ','Đã thanh toán','Đã kích hoạt','Không mua','Trùng']},
+        statuses: ['Mới đăng ký','Đã liên hệ','Đã thanh toán & kích hoạt','Không mua','Trùng']},
   lec: {id: '12WhYXo8Z088C8ZOh-6AUxlTW2eiEwv2uhI88GyjUrIA',
         statuses: ['Mới đăng ký','Đã liên hệ','Đã thanh toán','Đang học','Dừng học','Đã hủy','Trùng']},
 };
@@ -77,8 +77,9 @@ function gvUpdate_(b){
 const PAID_ = /thanh toán|kích hoạt|Đang học/;
 function isOwner_(){ return String(Session.getActiveUser().getEmail() || Session.getEffectiveUser().getEmail() || '').toLowerCase() === OWNER; }
 
-function doGet(){
+function doGet(e){
   if (!isOwner_()) return HtmlService.createHtmlOutput('Tài khoản này không có quyền.');
+  if (e && e.parameter && e.parameter.view === 'data') return data_();
   return page_(HtmlService.createHtmlOutputFromFile('Admin').getContent());
 }
 
@@ -93,6 +94,17 @@ function page_(html){
     .setTitle('Quản trị tổng · Lucina English Class')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+// Tự làm mới: trang quản trị mở ngầm ?view=data trong iframe ẩn, dữ liệu gửi về trang bằng postMessage (chỉ cùng origin).
+// E4B: gộp 'Đã thanh toán' và 'Đã kích hoạt' thành một trạng thái.
+function e4bSt_(v){ v = String(v || ''); return !v ? 'Mới đăng ký' : /^Đã (thanh toán|kích hoạt)$/.test(v) ? 'Đã thanh toán & kích hoạt' : v; }
+
+function data_(){
+  let d;
+  try { d = list_(); } catch (err) { d = {ok: false, error: String(err)}; }
+  const js = '<script>try{parent.parent.postMessage({lecAdmin:1,data:' + JSON.stringify(d).replace(/</g, '\\u003c') + '},location.origin)}catch(e){}</script>';
+  return HtmlService.createHtmlOutput(js).setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
 // Dự phòng khi google.script.run lỗi: trang gửi form POST (action, b) vào đây.
@@ -120,7 +132,7 @@ function list_(){
   read_(SRC.e4b.id, 'Đăng ký').rows.forEach(r => out.channels.e4b.regs.push({
     id: r.id, createdAt: r.createdAt, name: r.name, phone: r.phone, email: r.email,
     product: [r.plan, r.level].filter(Boolean).join(' · '), amount: r.price, code: r.orderCode,
-    source: r.source, status: r.status || 'Mới đăng ký', note: r.note, paid: r.paidReportedAt, paidAt: r.paidReportedAt || '', updatedAt: r.updatedAt}));
+    source: r.source, status: e4bSt_(r.status), note: r.note, paid: r.paidReportedAt, paidAt: r.paidReportedAt || '', updatedAt: r.updatedAt}));
   read_(SRC.e4b.id, 'Lượt truy cập').rows.forEach(r => out.channels.e4b.visits.push({day: String(r.day).slice(0, 10), source: r.source || ''}));
   // LEC (+ Web chính, Phát âm)
   read_(SRC.lec.id, 'Đăng ký').rows.forEach(r => {
