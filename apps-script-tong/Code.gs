@@ -10,9 +10,9 @@
 const OWNER = 'ntn.nhung208@gmail.com';
 const SRC = {
   e4b: {id: '1zL7llZJQ52ZEetgLhaTrPkWXdJ-KeEEAvzxJ57pD1is',
-        statuses: ['Mới đăng ký','Đã liên hệ','Đã thanh toán','Đã kích hoạt','Không mua']},
+        statuses: ['Mới đăng ký','Đã liên hệ','Đã thanh toán','Đã kích hoạt','Không mua','Trùng']},
   lec: {id: '12WhYXo8Z088C8ZOh-6AUxlTW2eiEwv2uhI88GyjUrIA',
-        statuses: ['Mới đăng ký','Đã liên hệ','Đã thanh toán','Đang học','Dừng học','Đã hủy']},
+        statuses: ['Mới đăng ký','Đã liên hệ','Đã thanh toán','Đang học','Dừng học','Đã hủy','Trùng']},
 };
 function fmt_(v){ return v instanceof Date ? Utilities.formatDate(v, 'Asia/Ho_Chi_Minh', "yyyy-MM-dd'T'HH:mm:ss") : v; }
 function now_(){ return Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', "yyyy-MM-dd'T'HH:mm:ss"); }
