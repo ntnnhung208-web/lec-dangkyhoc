@@ -84,7 +84,7 @@ function doPost(e){
       const pkg = String(b.pkg), cls = String(b.cls);
       if (!PRICES[pkg] || !PRICES[pkg][cls]) return out_({ok: false, error: 'Gói học không hợp lệ.'});
       const offer = offerOf_(vid || lead.vid, false), discounted = offer.status !== 'expired';
-      const t12 = Date.now() >= Date.parse('2026-12-01T00:00:00+07:00') && Date.now() < Date.parse('2027-01-01T00:00:00+07:00');
+      const t12 = Date.now() >= Date.parse('2026-12-01T00:00:00+07:00') && Date.now() < Date.parse('2026-12-25T00:00:00+07:00');
       const promo = t12 && pkg === '3' && ['1-1','1-1-60'].includes(cls) && String(b.code || '').trim().toUpperCase() === 'LECT12';
       if (t12 && pkg === '3' && !promo) return out_({ok:false,error:'Vui lòng nhập mã LECT12 để áp dụng ưu đãi T12.'});
       if (cls === '1-1-60' && !promo) return out_({ok:false,error:'Gói 1 giờ áp dụng cùng mã LECT12 trong tháng 12.'});
