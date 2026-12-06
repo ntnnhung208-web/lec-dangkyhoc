@@ -6,8 +6,8 @@
 const SHEET_ID = '12WhYXo8Z088C8ZOh-6AUxlTW2eiEwv2uhI88GyjUrIA';
 const OWNER = 'ntn.nhung208@gmail.com';
 const OFFER_MS = 48 * 3600 * 1000, PAY_MS = 15 * 60 * 1000;
-const PRICES = {"3":{"1-1":[9990000,8899000],"1-1-60":[5490000,5490000]},"6":{"1-1":[19980000,17680000]}};
-const P48 = {"3":{"1-1":8599000,"1-1-60":5490000},"6":{"1-1":15990000}};
+const PRICES = {"3":{"1-1":[9990000,8899000],"1-1-60":[5490000,5490000]},"6":{"1-1":[19980000,17680000],"1-1-60":[10980000,10980000]}};
+const P48 = {"3":{"1-1":8599000,"1-1-60":5490000},"6":{"1-1":15990000,"1-1-60":10980000}};
 const STATUSES = ['Mới đăng ký','Đã liên hệ','Đã thanh toán','Đang học','Dừng học','Đã hủy'];
 
 const SH = {
@@ -85,16 +85,19 @@ function doPost(e){
       if (!PRICES[pkg] || !PRICES[pkg][cls]) return out_({ok: false, error: 'Gói học không hợp lệ.'});
       const offer = offerOf_(vid || lead.vid, false), discounted = offer.status !== 'expired';
       const t12 = Date.now() >= Date.parse('2026-12-01T00:00:00+07:00') && Date.now() < Date.parse('2026-12-25T00:00:00+07:00');
-      const promo = t12 && pkg === '3' && ['1-1','1-1-60'].includes(cls) && String(b.code || '').trim().toUpperCase() === 'LECT12';
-      if (t12 && pkg === '3' && !promo) return out_({ok:false,error:'Vui lòng nhập mã LECT12 để áp dụng ưu đãi T12.'});
-      if (cls === '1-1-60' && !promo) return out_({ok:false,error:'Gói 1 giờ áp dụng cùng mã LECT12 trong tháng 12.'});
-      if (b.code && !promo) return out_({ok:false,error:'Mã LECT12 áp dụng cho khóa 3 tháng / 24 buổi trong tháng 12.'});
-      const amount = promo ? (cls === '1-1' ? 8199000 : 5490000) : (discounted ? P48[pkg][cls] : PRICES[pkg][cls][1]);
+      const december = Date.now() >= Date.parse('2026-12-01T00:00:00+07:00') && Date.now() < Date.parse('2027-01-01T00:00:00+07:00');
+      const coupon = String(b.code || '').trim().toUpperCase();
+      const promo = t12 && pkg === '3' && ['1-1','1-1-60'].includes(cls) && coupon === 'LECT12';
+      const combo = december && pkg === '6' && offer.status === 'active' && Date.now() < offer.expiresAt;
+      if (t12 && pkg === '3' && !promo) return out_({ok:false,error:'Vui lòng nhập mã LECT12: lớp 1 giờ giảm 200K, lớp 1,5 giờ giảm 400K.'});
+      if (pkg === '3' && cls === '1-1-60' && !promo) return out_({ok:false,error:'Ưu đãi lớp 1 giờ với LECT12 áp dụng trước 25/12/2026.'});
+      if (coupon && !promo && !(december && pkg === '6' && coupon === 'LECT12')) return out_({ok:false,error:'Mã ưu đãi không hợp lệ hoặc đã hết hạn.'});
+      const amount = combo ? P48[pkg][cls] - 1000000 : promo ? (cls === '1-1' ? 8199000 : 5290000) : (discounted ? P48[pkg][cls] : PRICES[pkg][cls][1]);
       const code = 'LEC' + Utilities.getUuid().replace(/-/g, '').slice(0, 6).toUpperCase();
       const expiresAt = Date.now() + PAY_MS;
-      add_('orders', {id: str_(b.id, 64), leadId: lead.id, code, createdAt: now_(), pkg, cls, amount, discounted: (discounted ? '48h' : '') + (promo ? ' + LECT12' : ''), expiresAt});
+      add_('orders', {id: str_(b.id, 64), leadId: lead.id, code, createdAt: now_(), pkg, cls, amount, discounted: (discounted ? '48h' : '') + (combo ? ' + Combo T12 -1000K' : promo ? ' + LECT12' : ''), expiresAt});
       set_('leads', lead._row, 'orderCode', code); set_('leads', lead._row, 'amount', amount);
-      set_('leads', lead._row, 'discounted', (discounted ? 'Giá 48h' : '') + (promo ? ' · mã LECT12' : '')); set_('leads', lead._row, 'orderAt', now_());
+      set_('leads', lead._row, 'discounted', (discounted ? 'Giá 48h' : '') + (combo ? ' · Combo T12 -1000K' : promo ? ' · mã LECT12' : '')); set_('leads', lead._row, 'orderAt', now_());
       return out_({ok: true, offer, order: {code, amount, discounted, expiresAt}});
     }
     return out_({ok: false, error: 'Yêu cầu không hợp lệ.'});
