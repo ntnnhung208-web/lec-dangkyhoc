@@ -138,8 +138,10 @@ a{color:#5D0390}a:hover{color:#3A0260}
 </form>
 <div id="thanh-toan" style="margin:22px auto 0;max-width:560px;background:#fff;border:2px solid #E6D6F6;border-radius:20px;padding:22px 20px;text-align:left">
 <div style="text-align:center;font-size:13px;font-weight:900;letter-spacing:.08em;color:#5D0390">BƯỚC 2 · CHUYỂN KHOẢN</div>
+<div style="text-align:center;font-size:15px;color:#4A4260;margin-top:4px">Mở app ngân hàng, quét mã là có sẵn số tiền và nội dung</div>
+<img id="l5-qr" alt="Mã QR chuyển khoản VietQR lớp Học Qua Meet" width="240" height="240" style="display:block;margin:14px auto;width:240px;height:240px;border-radius:12px;background:#F7F2FD">
 <div style="font-size:16.5px;line-height:1.5;margin-top:10px"><div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed #E6D6F6"><span style="color:#6B6283">Ngân hàng</span><b style="color:#1A1230;text-align:right">TPBank</b></div><div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed #E6D6F6"><span style="color:#6B6283">Số tài khoản</span><b style="color:#1A1230;text-align:right">64615418888</b></div><div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed #E6D6F6"><span style="color:#6B6283">Chủ tài khoản</span><b style="color:#1A1230;text-align:right">NGUYEN THI NHUNG</b></div><div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed #E6D6F6"><span style="color:#6B6283">Số tiền</span><b style="color:#1A1230;text-align:right"><span id="pamt">2.490.000đ</span></b></div><div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed #E6D6F6"><span style="color:#6B6283">Nội dung</span><b style="color:#1A1230;text-align:right">L500 + SĐT của bạn</b></div></div>
-<p style="margin-top:12px;font-size:15px;line-height:1.6;color:#4A4260">Ví dụ nội dung: <b>L500 0912345678</b>. Chuyển khoản xong, gửi ảnh qua Zalo để LEC xác nhận giữ chỗ.</p>
+<p style="margin-top:12px;font-size:15px;line-height:1.6;color:#4A4260">Sau khi bạn giữ chỗ ở Bước 1, mã QR tự điền sẵn số điện thoại của bạn. Chuyển khoản thủ công thì ghi: <b>L500 0912345678</b>. Chuyển khoản xong, gửi ảnh qua Zalo để LEC xác nhận giữ chỗ.</p>
 <a class="x-btn x-bo" href="https://zalo.me/0876807971" style="margin-top:14px;width:100%">Gửi ảnh chuyển khoản qua Zalo</a>
 <p style="margin-top:10px;font-size:14px;color:#6B6283;text-align:center">Zalo Cô Lucy: 0876 807 971</p>
 </div>
@@ -173,6 +175,10 @@ var now=new Date(Date.now()+7*36e5),y=now.getUTCFullYear(),m=now.getUTCMonth()+1
 var price=jan?'2.890.000đ':'2.490.000đ';
 if(jan){document.getElementById('pl').textContent='ƯU ĐÃI ĐĂNG KÝ THÁNG 1/2027';document.getElementById('pnext').textContent='Khai giảng 04/01/2027 · Lớp giới hạn 12 chỗ'}
 document.getElementById('pn').textContent=price;document.getElementById('pamt').textContent=price;
+var crc=function(t){var c=0xFFFF;for(var i=0;i<t.length;i++){c^=t.charCodeAt(i)<<8;for(var j=0;j<8;j++){c=(c&0x8000)?((c<<1)^0x1021):(c<<1);c&=0xFFFF}}return('0000'+c.toString(16).toUpperCase()).slice(-4)};
+var vq=function(amount,content){var f=function(id,v){return id+('0'+v.length).slice(-2)+v};var acc=f('00','A000000727')+f('01',f('00','970423')+f('01','64615418888'))+f('02','QRIBFTTA');var p=f('00','01')+f('01','12')+f('38',acc)+f('53','704')+f('54',String(amount))+f('58','VN')+f('62',f('08',content))+'6304';return p+crc(p)};
+var drawQR=function(content,n){if(!window.QRCode){if((n||0)<40)setTimeout(function(){drawQR(content,(n||0)+1)},150);return}var b=document.createElement('div');new window.QRCode(b,{text:vq(price.replace(/\D/g,''),content),width:440,height:440,correctLevel:window.QRCode.CorrectLevel.M});var c=b.querySelector('canvas');document.getElementById('l5-qr').src=c?c.toDataURL('image/png'):(b.querySelector('img')||{}).src};
+drawQR('L500');
 var API='https://script.google.com/macros/s/AKfycbyxXfof9UydVQtVo5PqzDZmkCqo0l1NtgxZ1pJbP7dhLtLbmv2dUHMa3fWDbkyAVU1O5w/exec';
 var q=new URLSearchParams(location.search),ref='';try{ref=new URL(document.referrer).hostname}catch(e){}if(/lucinaenglishclass\.com$/.test(ref))ref='';
 var uid=function(){return crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)};
@@ -187,9 +193,10 @@ if(!d.name.trim()||!/^[0-9+ .]{9,15}$/.test(d.phone.trim())){show(false,'Bạn �
 if(d.email&&!/^\S+@\S+\.\S+$/.test(d.email.trim())){show(false,'Email chưa đúng định dạng.');return}
 btn.disabled=true;btn.textContent='Đang gửi…';
 post({action:'leads',id:uid(),vid:vid,mode:'lop-nhom-co-lucy',name:d.name.trim(),phone:d.phone.trim(),email:(d.email||'').trim(),course:'[Lớp Học Qua Meet · L500] Cô Lucy · KG 04/01/2027 · '+price+' · Mục tiêu: '+d.goal,visit:visit})
-.then(function(r){return r.json()}).then(function(j){if(j&&j.ok===false)throw 0;show(true,'Đã nhận đăng ký! Bạn chuyển khoản ở Bước 2 với nội dung <b>L500 '+d.phone.replace(/\D/g,'')+'</b>, rồi gửi ảnh qua Zalo để LEC xác nhận giữ chỗ.');document.getElementById('thanh-toan').scrollIntoView({behavior:'smooth',block:'center'})})
+.then(function(r){return r.json()}).then(function(j){if(j&&j.ok===false)throw 0;drawQR('L500 '+d.phone.replace(/\D/g,''));show(true,'Đã nhận đăng ký! Bạn chuyển khoản ở Bước 2 với nội dung <b>L500 '+d.phone.replace(/\D/g,'')+'</b>, rồi gửi ảnh qua Zalo để LEC xác nhận giữ chỗ.');document.getElementById('thanh-toan').scrollIntoView({behavior:'smooth',block:'center'})})
 .catch(function(){show(false,'Chưa gửi được. Bạn vẫn có thể chuyển khoản ở Bước 2 và nhắn Zalo 0876 807 971.')})
 .finally(function(){btn.disabled=false;btn.textContent='Giữ chỗ lớp L500'})});
 })();</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </body>
 </html>
