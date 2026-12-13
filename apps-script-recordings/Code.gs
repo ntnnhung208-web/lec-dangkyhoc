@@ -94,6 +94,7 @@ function resetAndRecheck() {
   if (n > 1) { var v = sh.getRange(2, 1, n - 1, COLS.length).getValues(); if (!v.some(function (r) { return r[COLS.indexOf('Chị duyệt')] || r[COLS.indexOf('Ghi chú')]; })) sh.deleteRows(2, n - 1); }
   return checkLastDays(7);
 }
+function quet13Ngay() { return checkLastDays(13); }
 function checkLastDays(n) { return runSince_(n || 7); }   // chạy tay khi cần quét lại nhiều ngày
 
 function runSince_(nDays) {
@@ -111,6 +112,15 @@ function runSince_(nDays) {
     try { var row = analyze_(f, c); if (row) { rows.push(row); n++; } }
     catch (e) { Logger.log('Lỗi ' + f.getName() + ': ' + e); }
   }
+  // Buổi có video nhưng KHÔNG có Notes by Gemini: chỉ đo được thời lượng ghi hình
+  var vq = "mimeType contains 'video/' and trashed = false and modifiedDate > '" + Utilities.formatDate(since, 'UTC', "yyyy-MM-dd'T'HH:mm:ss") + "'";
+  var vit = DriveApp.searchFiles(vq);
+  while (vit.hasNext() && Date.now() - t0 < 320000) {
+    var v = vit.next();
+    if (done[v.getId()] || v.getSize() < 30 * 1048576) continue;
+    if (hasNotes_(v)) continue;
+    try { rows.push(videoOnly_(v, c)); n++; } catch (e) { Logger.log('Lỗi video ' + v.getName() + ': ' + e); }
+  }
   if (rows.length) {
     rows.sort(function (a, b) { return (a[0] - b[0]) || String(a[1]).localeCompare(String(b[1])); });
     var r0 = sh.getLastRow() + 1;
@@ -119,6 +129,41 @@ function runSince_(nDays) {
   }
   Logger.log('Đã kiểm ' + n + ' buổi mới, bỏ qua ' + skip + ' buổi đã kiểm.');
   return n;
+}
+
+/* ---------------- BUỔI CHỈ CÓ VIDEO ---------------- */
+function hasNotes_(v) {
+  var m = v.getName().match(/20\d\d\/\d\d\/\d\d \d\d:\d\d/);
+  var par = v.getParents(); if (!par.hasNext()) return false;
+  var it = par.next().searchFiles("title contains 'Notes by Gemini' and trashed = false");
+  while (it.hasNext()) { var nm = it.next().getName(); if (!m || nm.indexOf(m[0]) >= 0) return true; }
+  return false;
+}
+function videoOnly_(v, c) {
+  var title = v.getName().replace(/\s*-\s*Rec(ording)?.*$/i, '');
+  var dm = title.match(/(20\d\d)\/(\d\d)\/(\d\d)\s+(\d\d):(\d\d)/);
+  var dc = v.getDateCreated();
+  var d = dm ? new Date(Number(dm[1]), Number(dm[2]) - 1, Number(dm[3])) : new Date(dc.getTime());
+  var tm = dm ? "'" + dm[4] + ':' + dm[5] : "'" + Utilities.formatDate(dc, TZ, 'HH:mm');
+  var name0 = title.replace(/^\[Lucina English\]\s*/i, '').replace(/^\[LEC\]\s*/i, '').replace(/\s*-\s*20\d\d\/\d\d\/\d\d.*$/, '').trim();
+  var codeM = name0.match(/\b(L\d{2,4}|CAK\d+|[A-Z]{2,5}\d{2,4})\b/i), code = codeM ? codeM[1].toUpperCase() : '';
+  var dayM = name0.match(/\b(?:Day|Buổi|Lesson)\s*(\d+)/i);
+  var tM = name0.match(/teacher\s+([A-Za-zÀ-ỹ]+)/i);
+  var cl = c.cls[code] || {};
+  if (!cl.minutes) { var hay = (code + ' ' + name0).toUpperCase(); Object.keys(c.cls).forEach(function (k) { if (!cl.minutes && c.cls[k].minutes && !/\d/.test(k) && hay.indexOf(k) >= 0) cl = {teacher: '', minutes: c.cls[k].minutes}; }); }
+  var teacher = cl.teacher || (tM ? tM[1].charAt(0).toUpperCase() + tM[1].slice(1).toLowerCase() : '');
+  var lv = name0.replace(/\[|\]/g, '').replace(code, '').replace(/[-–]\s*(Day|Buổi|Lesson)\s*\d+/i, '').replace(/teacher\s+\S+/i, '').replace(/\(recurring\)/i, '').replace(/\s*-\s*/g, ' ').replace(/\s+/g, ' ').trim();
+  var recMin = '';
+  try {
+    var r = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + v.getId() + '?fields=videoMediaMetadata',
+      {headers: {Authorization: 'Bearer ' + ScriptApp.getOAuthToken()}, muteHttpExceptions: true});
+    var md = JSON.parse(r.getContentText()).videoMediaMetadata; if (md && md.durationMillis) recMin = Math.round(md.durationMillis / 60000);
+  } catch (e) {}
+  var need = cl.minutes || c.minMin, reasons = ['Không có Notes by Gemini: chỉ đo được thời lượng ghi hình, chưa kiểm flow/khoảng trống'], level = 1;
+  if (recMin !== '' && recMin < need - c.tol) { reasons.unshift('Thiếu giờ: ghi hình ' + recMin + "'/" + need + "'"); level = 2; }
+  if (recMin === '') reasons.push('Video chưa xử lý xong, chưa đọc được thời lượng');
+  return [d, tm, code, lv, dayM ? dayM[1] : '', teacher, recMin, '', '', '', '', '', '', '', '',
+    ['✅ Đạt', '⚠️ Cần xem', '❌ Không đạt'][level], reasons.join('; '), '', '', '', v.getUrl(), '', v.getId(), Utilities.formatDate(new Date(), TZ, 'dd/MM/yyyy HH:mm')];
 }
 
 /* ---------------- PHÂN TÍCH 1 BUỔI ---------------- */
